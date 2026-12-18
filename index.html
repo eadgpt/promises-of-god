@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Promises of God map</title>
+<meta name="claude:search" content="An interactive 3D neural-network style mind map of the promises God makes in the Bible, each glowing node a promise with its verse reference, clustered around colour-coded themes such as salvation, peace, provision and protection. Rotate it 360 degrees, zoom, search, filter by theme, or step through the promises in Bible order from Genesis to Revelation. iOS-style interface with frosted bars, a bottom sheet, light and dark modes and a guided help tour. Like a knowledge graph or Obsidian graph view of scripture.">
+<style>
+:root{--blue:#0a84ff;--sheet:200px;--pw:0px;--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.4,.64,1)}
+:root[data-ui=dark]{color-scheme:dark;--bg:#1c1c1e;--card:#2c2c2e;--card2:#3a3a3c;--ink:#fff;--ink2:rgba(235,235,245,.62);--ink3:rgba(235,235,245,.32);--sep:rgba(84,84,88,.55);--glass:rgba(30,30,32,.72);--fill:rgba(120,120,128,.32);--shadow:0 8px 30px rgba(0,0,0,.45)}
+:root[data-ui=light]{color-scheme:light;--bg:#f2f2f7;--card:#fff;--card2:#f2f2f7;--ink:#000;--ink2:rgba(60,60,67,.62);--ink3:rgba(60,60,67,.32);--sep:rgba(60,60,67,.18);--glass:rgba(249,249,251,.76);--fill:rgba(120,120,128,.14);--shadow:0 8px 30px rgba(0,0,0,.14);--blue:#007aff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;transition:background .35s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;transition:transform .15s var(--ease),background .2s,color .2s,opacity .2s}
+button:active{transform:scale(.94)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:10px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+canvas:active{cursor:grabbing}
+
+/* nav bar */
+#nav{position:fixed;left:0;right:0;top:0;z-index:20;padding-top:env(safe-area-inset-top);border-bottom:.5px solid var(--sep);transition:transform .5s var(--ease),opacity .35s}
+.bar{display:flex;align-items:center;gap:4px;height:44px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+.ttl{flex:1;display:flex;flex-direction:column;justify-content:center;line-height:1.15}
+.ttl h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.2px}
+.ttl span{font-size:12px;color:var(--ink2)}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--blue)}
+.ib:hover{background:var(--fill)}
+.sbox{flex:1;display:none;align-items:center;gap:6px;height:36px;border-radius:10px;background:var(--fill);padding:0 8px;color:var(--ink2)}
+.sbox svg.i{width:17px;height:17px}
+.sbox input{flex:1;border:0;background:none;outline:none;font:inherit;font-size:16px;color:var(--ink);height:100%}
+.sbox input::-webkit-search-cancel-button{display:none}
+#qx{width:22px;height:22px;border-radius:50%;display:none;place-items:center;background:var(--ink3);color:var(--card)}
+#qx svg{width:12px;height:12px;stroke-width:2.6}
+.has-q #qx{display:grid}
+#qc{color:var(--blue);padding:0 6px;height:40px;display:none;font-size:16px}
+#nav.searching .ttl,#nav.searching #searchBtn{display:none}
+#nav.searching .sbox{display:flex;animation:grow .3s var(--ease)}
+#nav.searching #qc{display:block}
+@keyframes grow{from{opacity:0;transform:scaleX(.85);transform-origin:right}}
+.chips{display:flex;gap:5px;overflow-x:auto;padding:2px max(12px,env(safe-area-inset-left)) 9px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:15px;background:var(--fill);font-size:13px;font-weight:500;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip.g{flex:1 1 0;justify-content:center;padding:0 6px;background:color-mix(in srgb,var(--gc) 24%,transparent);font-weight:600;transition:background .25s,color .25s,transform .15s var(--ease)}
+.chip.g .l{display:none}
+.chip.g.part{box-shadow:inset 0 0 0 1.5px var(--gc)}
+.chip.g[aria-pressed=true]{background:var(--gc);color:#fff}
+:root[data-ui=dark] .chip.g[aria-pressed=true]{color:#1c1c1e}
+@media(min-width:700px){.chip.g{flex:0 0 auto;padding:0 14px}.chip.g .l{display:inline}.chip.g .s{display:none}}
+.gh{margin:10px 0 4px}
+.prow{display:flex;gap:6px;padding:0 max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+#pick{flex:1;max-width:420px;display:flex;align-items:center;gap:9px;height:34px;padding:0 10px 0 12px;border-radius:10px;background:var(--fill);text-align:left}
+#pick>span{flex:1;display:flex;align-items:center;gap:9px;min-width:0}
+#pick i{width:11px;height:11px;border-radius:50%;flex:none}
+.pl{flex:1;display:flex;align-items:baseline;gap:7px;min-width:0;white-space:nowrap;overflow:hidden}
+.pl b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:100%}
+.pl small{flex:1}
+.pl small{font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis}
+#pick .chev{width:18px;height:18px;color:var(--ink2);transition:transform .3s var(--ease)}
+#pick[aria-expanded=true] .chev{transform:rotate(180deg)}
+.d5{display:flex;flex:none}.d5 i{width:9px!important;height:9px!important;margin-left:-3px;box-shadow:0 0 0 1.5px var(--glass)}.d5 i:first-child{margin-left:0}
+#pickX{width:34px;height:34px;border-radius:10px;background:var(--fill);display:none;place-items:center;color:var(--ink2);flex:none}
+#pickX svg{width:16px;height:16px;stroke-width:2.4}
+.has-f #pickX{display:grid;animation:chipIn .3s var(--spring)}
+@keyframes chipIn{from{opacity:0;transform:scale(.6)}}
+#menu{position:fixed;z-index:45;top:calc(var(--navh,90px) - 4px);left:max(8px,env(safe-area-inset-left));width:min(380px,calc(100vw - 16px));max-height:calc(100dvh - var(--navh,90px) - 16px);overflow-y:auto;overscroll-behavior:contain;border-radius:14px;box-shadow:var(--shadow);border:.5px solid var(--sep);padding:4px 0;transform-origin:30px top;transform:scale(.9) translateY(-6px);opacity:0;pointer-events:none;transition:transform .35s var(--spring),opacity .2s}
+#menu.on{transform:none;opacity:1;pointer-events:auto}
+#menu.on .mi{animation:mIn .3s var(--ease) both;animation-delay:calc(var(--i)*10ms)}
+@keyframes mIn{from{opacity:0;transform:translateY(-4px)}}
+.mg{border-top:6px solid var(--fill)}
+.mi{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px;text-align:left;font-size:15px;position:relative}
+.mi+.mi::before{content:"";position:absolute;left:38px;right:0;top:0;border-top:.5px solid var(--sep)}
+.mi:hover{background:var(--fill)}
+.mi>i{width:10px;height:10px;border-radius:50%;flex:none}
+.mi .nm{flex:1}
+.mi em{font-style:normal;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.mi .ck{width:17px;height:17px;color:var(--blue);stroke-width:2.4;visibility:hidden}
+.mi[aria-selected=true] .ck{visibility:visible}
+.mi[aria-selected=true] .nm{color:var(--blue);font-weight:600}
+.mi.gh2 .nm{font-weight:600}
+.mi.th{padding-left:32px}
+.mi.th>i{width:7px;height:7px}
+.mi.grid{border-top:6px solid var(--fill);color:var(--blue)}
+.mi.grid svg.i{width:18px;height:18px}
+.mi.grid svg.i:last-child{width:14px;height:14px;color:var(--ink3)}
+#trow{display:flex;flex-wrap:wrap;gap:5px;padding:0 max(12px,env(safe-area-inset-right)) 9px max(12px,env(safe-area-inset-left))}
+#trow:empty{display:none}
+.chip.t{height:28px;padding:0 10px;font-size:12.5px;background:color-mix(in srgb,var(--gc) 14%,transparent);animation:chipIn .32s var(--spring) both;animation-delay:calc(var(--i)*22ms)}
+.chip.t i{background:var(--gc)}
+.chip.t[aria-pressed=true]{background:var(--gc);color:#fff}
+:root[data-ui=dark] .chip.t[aria-pressed=true]{color:#1c1c1e}
+:root[data-ui=dark] .chip.t[aria-pressed=true] i{background:#1c1c1e}
+.chip.t[aria-pressed=true] i{background:#fff}
+@keyframes chipIn{from{opacity:0;transform:translateY(-6px) scale(.9)}}
+.ghb{width:100%;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 4px;text-align:left}
+.ghb i{width:10px;height:10px;border-radius:50%}
+.ghb b{flex:1;font-size:15px;font-weight:600}
+.ghb em{font-style:normal;font-size:13px;color:var(--ink2)}
+.ghb svg.i{width:14px;height:14px;color:var(--ink3);stroke-width:2.4}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tile{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:6px 10px 8px;border-radius:10px;background:var(--card);text-align:left}
+.tile:hover{background:var(--card2)}
+.tile b{font-size:13.5px;font-weight:600;line-height:1.2}
+.tile span{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;flex:none}
+.tile i{position:absolute;left:0;bottom:0;height:3px;background:var(--gc);border-radius:0 2px 2px 0;transition:width .6s var(--ease)}
+
+/* map controls */
+#ctrls{position:fixed;z-index:15;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--sheet) + 12px);display:flex;flex-direction:column;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;transition:bottom .45s var(--ease),right .3s}
+#ctrls button{width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
+#ctrls button+button{border-top:.5px solid var(--sep)}
+#ctrls button:hover{background:var(--fill)}
+#spinBtn[aria-pressed=true]{color:var(--blue)}
+
+/* bottom sheet (phone portrait) */
+#sheet{position:fixed;z-index:18;left:0;right:0;bottom:0;height:var(--sheet);border-radius:14px 14px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;transition:height .45s var(--ease),transform .5s var(--ease),opacity .35s;border-top:.5px solid var(--sep)}
+#sheet.drag{transition:none}
+#grab{flex:none;height:26px;display:grid;place-items:center;cursor:grab;touch-action:none}
+#grab i{width:36px;height:5px;border-radius:3px;background:var(--ink3)}
+#panel{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+/* side panel: phone landscape, tablet landscape, desktop */
+@media (orientation:landscape) and (min-width:640px){
+  :root{--pw:min(380px,42vw)}
+  #sheet{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(var(--navh,90px) + 8px);bottom:8px;height:auto!important;width:var(--pw);border-radius:14px;border:.5px solid var(--sep);box-shadow:var(--shadow)}
+  #grab{display:none}
+  #panel{padding-top:14px}
+  #ctrls{bottom:12px;right:calc(var(--pw) + 18px + env(safe-area-inset-right))}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .bar{height:42px}
+  .prow{padding-bottom:6px}
+  #pick,#pickX{height:32px}
+  .chip{height:28px}
+  #ctrls{flex-direction:row}
+  #ctrls button+button{border-top:0;border-left:.5px solid var(--sep)}
+  #ctrls button{width:40px;height:40px}
+}
+@media (min-width:900px) and (min-height:501px){
+  #searchBtn,#qc{display:none!important}
+  .sbox{display:flex;max-width:300px}
+  .ttl{flex:1}
+}
+
+/* staggered entrance */
+.view .tile,.view .row,.view .ghb{animation:fadeUp .42s var(--ease) both;animation-delay:calc(var(--d,0)*16ms)}
+.view .cta{animation:fadeUp .42s var(--ease) both;animation-delay:60ms}
+.big{background:linear-gradient(100deg,var(--ink) 40%,var(--blue) 50%,var(--ink) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s 1.4s var(--ease) infinite}
+@keyframes shine{0%{background-position:100% 0}35%,100%{background-position:0 0}}
+.tile i{animation:barIn .9s var(--ease) both;animation-delay:calc(var(--d,0)*16ms + 120ms);transform-origin:left}
+@keyframes barIn{from{transform:scaleX(0)}}
+/* language segment */
+#pop .seg3.seg2{grid-template-columns:1fr 1fr}
+#pop .seg3.seg2::before{width:calc((100% - 4px)/2)}
+/* immersive full screen */
+:root.imm #nav{transform:translateY(-105%);opacity:0;pointer-events:none}
+:root.imm #sheet{transform:translateY(105%);opacity:0;pointer-events:none}
+:root.imm #ctrls{bottom:calc(14px + env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}
+#fsBtn .x{display:none}
+:root.imm #fsBtn .o{display:none}
+:root.imm #fsBtn .x{display:block}
+#cap{position:fixed;z-index:16;left:max(12px,env(safe-area-inset-left));right:76px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;border-radius:14px;box-shadow:var(--shadow);border:.5px solid var(--sep);padding:10px 14px;text-align:left;opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;transition:opacity .3s,transform .45s var(--spring)}
+:root.imm #cap.on{opacity:1;transform:none;pointer-events:auto}
+#cap b{display:flex;align-items:center;gap:7px;font-size:15px}
+#cap b i{width:9px;height:9px;border-radius:50%;flex:none}
+#cap span{display:block;font-size:14px;color:var(--ink2);margin-top:2px;line-height:1.35}
+#cap small{display:block;font-size:12px;color:var(--blue);margin-top:4px}
+@media (orientation:landscape) and (min-width:640px){
+  :root.imm #sheet{transform:translateX(calc(100% + 24px))}
+}
+/* hide / show side panel */
+@media not all and (orientation:landscape) and (min-width:640px){#panBtn{display:none}}
+@media (orientation:landscape) and (min-width:640px){
+  :root.nopanel #sheet{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+  :root.nopanel #ctrls{right:max(12px,env(safe-area-inset-right))}
+}
+#panBtn[aria-pressed=true]{background:var(--fill)}
+#phandle{display:none}
+@media (orientation:landscape) and (min-width:640px){
+  #sheet{touch-action:pan-y}
+  #phandle{display:grid;place-items:center;position:fixed;z-index:19;top:calc(50% + var(--navh,52px)/2 - 30px);right:calc(var(--pw) + 8px + env(safe-area-inset-right));width:18px;height:60px;cursor:grab;touch-action:none;transition:right .5s var(--ease),opacity .3s}
+  #phandle i{width:5px;height:40px;border-radius:3px;background:var(--ink2);opacity:.35;transition:opacity .2s,height .2s,background .2s}
+  #phandle:hover i,#phandle.drag i{opacity:.7;height:48px}
+  #phandle.drag{cursor:grabbing}
+  :root.nopanel #phandle{right:max(2px,env(safe-area-inset-right))}
+  :root.nopanel #phandle i{opacity:.55;background:var(--blue)}
+  :root.imm #phandle{opacity:0;pointer-events:none}
+  #sheet.dragging,#phandle.drag{transition:none}
+}
+:root.nopanel #cap.on{opacity:1;transform:none;pointer-events:auto}
+:root[data-view=arc] #toast{top:calc(var(--navh,90px) + 54px)}
+:root[data-view=arc] #cap{bottom:calc(74px + env(safe-area-inset-bottom))}
+/* rotate hint (phone portrait, arc view) */
+#rot{position:fixed;z-index:17;left:50%;bottom:calc(var(--sheet) + 66px);transform:translate(-50%,10px) scale(.96);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 11px;border-radius:20px;font-size:13.5px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow);border:.5px solid var(--sep);transition:opacity .35s var(--ease),transform .45s var(--ease)}
+#rot.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#rot svg{width:20px;height:20px;color:var(--blue);flex:none}
+#rot.on svg{animation:rotw 2.4s var(--ease) .3s infinite}
+@keyframes rotw{0%,25%{transform:none}45%,80%{transform:rotate(-90deg)}100%{transform:none}}
+/* arc note in panel */
+.anote{margin:2px 0 12px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:13px;line-height:1.45;color:var(--ink2)}
+.anote b{display:flex;align-items:center;gap:7px;color:var(--ink);font-size:13.5px;margin-bottom:3px}
+.anote b svg{width:20px;height:12px;flex:none}
+.anote p{margin:0}
+.anote em{font-style:normal;font-weight:600}
+/* desktop: one-row header, denser panel and menu */
+@media (min-width:900px) and (min-height:501px){
+  :root{--pw:min(350px,32vw)}
+  #nav{display:flex;align-items:center;height:calc(52px + env(safe-area-inset-top));padding-inline:14px 8px}
+  .bar{display:contents}
+  .ttl{flex:none;order:0;margin-right:14px}
+  .prow{order:1;flex:1;padding:0}
+  .sbox{order:2;margin-right:4px}
+  #panBtn,#searchBtn,#helpBtn,#setBtn,#qc{order:3}
+  #pick{max-width:380px}
+  #menu{width:330px;top:calc(var(--navh,52px) + 4px)}
+  .mi{min-height:32px;padding:3px 12px;font-size:14px;gap:9px}
+  .mi.th{padding-left:28px}
+  .mi+.mi::before{left:34px}
+  .mg,.mi.grid{border-top-width:4px}
+  #panel{padding:10px 10px 12px}
+  .hero{padding-bottom:6px}
+  .hero .big{font-size:27px}
+  .hero b{font-size:13.5px}
+  .hero span{font-size:12px}
+  .cta{height:34px;font-size:14px;border-radius:9px}
+  .gh{margin:8px 0 2px}
+  .ghb{min-height:28px}
+  .ghb b{font-size:14px}
+  .tiles{gap:5px}
+  .tile{min-height:34px;padding:4px 9px 6px;border-radius:9px}
+  .tile b{font-size:12.5px}
+  .tile span{font-size:12px}
+  .row{min-height:36px;padding:4px 10px}
+  .row b{font-size:14px}
+  .row small{font-size:12.5px}
+  .row+.row::before{left:30px}
+  h2{font-size:19px}
+  h3{margin:10px 4px 4px}
+  .ptext{font-size:15px;margin-bottom:8px}
+  .btn{height:34px;font-size:14px}
+  .stepper button{min-height:38px;padding:4px 8px}
+  .seg{margin:6px 0 4px}
+  .seg button{height:27px;font-size:12.5px}
+  .note{font-size:12px;margin-top:10px}
+  #ctrls button{width:38px;height:38px}
+}
+
+.vseg{display:flex;flex:none;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.vseg button{width:34px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);transition:background .25s,color .25s,box-shadow .25s,transform .15s var(--ease)}
+.vseg button[aria-pressed=true]{background:var(--card);color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.vseg svg.i{width:19px;height:19px}
+@media (orientation:landscape) and (max-height:500px){.vseg button{height:28px}}
+:root[data-view=arc] #spinBtn{display:none}
+:root[data-view=arc] #ctrls{top:calc(var(--navh,90px) + 8px);bottom:auto;flex-direction:row;border-radius:12px}
+:root[data-view=arc] #ctrls button{width:36px;height:34px}
+:root[data-view=arc] #ctrls button svg.i{width:18px;height:18px}
+:root[data-view=arc] #ctrls button+button{border-top:0;border-left:.5px solid var(--sep)}
+:root.imm[data-view=arc] #ctrls{top:calc(10px + env(safe-area-inset-top));bottom:auto}
+:root[data-view=arc] #aInfo{top:calc(var(--navh,90px) + 50px)}
+.xrow b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#d9a73a;margin-left:6px;vertical-align:middle}
+
+#htip{position:fixed;z-index:60;left:0;top:0;padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:500;line-height:1.3;background:rgba(44,44,46,.96);color:#fff;pointer-events:none;opacity:0;transform:scale(.9);transition:opacity .15s,transform .25s var(--spring);white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+:root[data-ui=light] #htip{background:rgba(255,255,255,.98);color:#000;border:.5px solid var(--sep);box-shadow:0 4px 16px rgba(0,0,0,.14)}
+#htip.on{opacity:1;transform:none}
+#htip small{color:inherit;opacity:.6;margin-left:6px}
+#aInfo{position:fixed;z-index:17;top:calc(var(--navh,90px) + 10px);left:max(12px,env(safe-area-inset-left));width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - var(--navh,90px) - var(--sheet) - 24px);overflow:auto;border-radius:16px;box-shadow:var(--shadow);border:.5px solid var(--sep);padding:12px 14px;opacity:0;transform:translateY(-8px) scale(.96);transform-origin:top left;pointer-events:none;transition:opacity .25s,transform .45s var(--spring)}
+#aInfo.on{opacity:1;transform:none;pointer-events:auto}
+#aInfo.on li{animation:fadeUp .4s var(--ease) both;animation-delay:calc(var(--i)*60ms + 80ms)}
+.aiH{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.aiH b{font-size:16px;font-weight:700}
+#aiX{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--ink2);flex:none}
+#aiX svg{width:14px;height:14px;stroke-width:2.4}
+#aInfo p{margin:0 0 9px;font-size:13px;color:var(--ink2);line-height:1.4}
+#aInfo ul{list-style:none;margin:0 0 9px;padding:0;display:grid;gap:8px}
+#aInfo li{display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.35}
+#aInfo li svg{width:42px;height:24px;flex:none;fill:none;stroke-width:1.8;stroke-linecap:round}
+.aiOk{width:100%;height:34px;border-radius:9px;background:var(--blue);color:#fff;font-weight:600;font-size:14px}
+
+/* panel content */
+.view{animation:fadeUp .32s var(--ease)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+.backbtn{display:flex;align-items:center;gap:2px;color:var(--blue);font-size:15px;height:32px;margin:-2px 0 0 -6px}
+.hero{display:flex;align-items:center;gap:10px;padding:0 0 8px}
+.big{flex:none;font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+.hero b{display:block;font-size:14.5px;font-weight:600;line-height:1.25}
+.hero span{display:block;font-size:12.5px;color:var(--ink2);line-height:1.3}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.stats div{background:var(--card);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font-size:20px;font-weight:600;line-height:1.1}
+.stats span{font-size:12px;color:var(--ink2)}
+.cta{width:100%;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:11px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
+.cta span{flex:1;text-align:left}
+h3{font-size:13px;font-weight:400;color:var(--ink2);margin:12px 4px 5px}
+.group{background:var(--card);border-radius:12px;overflow:hidden}
+.row{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 12px;text-align:left;position:relative}
+.row+.row::before{content:"";position:absolute;left:32px;right:0;top:0;border-top:.5px solid var(--sep)}
+.row:hover{background:var(--fill)}
+.row>i{width:10px;height:10px;border-radius:50%;flex:none}
+.row>span{flex:1;display:flex;flex-direction:column}
+.row b{font-weight:500;font-size:15px}
+.row small{font-size:13px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row em{font-style:normal;color:var(--ink2);font-size:14px;font-variant-numeric:tabular-nums}
+.row .meter{width:44px;height:4px;border-radius:2px;background:var(--fill);overflow:hidden;flex:none}
+.row .meter i{display:block;height:100%;border-radius:2px}
+.row svg.i{color:var(--ink3);width:14px;height:14px;stroke-width:2.4}
+.kicker{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink2)}
+.kicker i{width:9px;height:9px;border-radius:50%}
+h2{margin:0 0 3px;font-size:21px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+.ptext{font-size:16px;line-height:1.4;margin:0 0 10px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:11px;background:var(--card);color:var(--blue);font-weight:600;font-size:15px;text-decoration:none;transition:transform .15s var(--ease)}
+.btn:active{transform:scale(.95)}
+.stepper{display:flex;align-items:stretch;margin-top:8px;background:var(--card);border-radius:12px;overflow:hidden}
+.stepper button{flex:1;display:flex;align-items:center;gap:4px;padding:6px 10px;color:var(--blue);min-height:44px;text-align:left;font-size:13px;line-height:1.2}
+.stepper button:last-child{justify-content:flex-end;text-align:right}
+.stepper button span{color:var(--ink2)}
+.stepper button b{display:block;color:var(--ink);font-weight:500}
+.stepper button:disabled{opacity:.3}
+.stepper .pos{flex:none;display:grid;place-items:center;padding:0 10px;border-inline:.5px solid var(--sep);font-size:13px;color:var(--ink2);text-align:center;line-height:1.1}
+.stepper .pos b{font-size:17px;color:var(--ink)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips .chip{background:var(--card)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:9px;padding:2px;margin:8px 0 4px;position:relative}
+.seg button{height:30px;border-radius:7px;font-size:13px;font-weight:500;position:relative;z-index:1}
+.seg::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:7px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .3s var(--ease)}
+.seg.r::before{transform:translateX(100%)}
+.sub{font-size:13px;color:var(--ink2);margin:0 0 6px}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.45;margin:14px 4px 0}
+
+/* settings popover */
+#pop{position:fixed;z-index:40;top:calc(var(--navh,90px) - 30px);right:max(10px,env(safe-area-inset-right));width:min(300px,calc(100vw - 20px));border-radius:14px;box-shadow:var(--shadow);padding:6px 0;transform-origin:top right;transform:scale(.6);opacity:0;pointer-events:none;transition:transform .35s var(--spring),opacity .2s;border:.5px solid var(--sep)}
+#pop.on{transform:none;opacity:1;pointer-events:auto}
+#pop h4{margin:8px 16px 6px;font-size:13px;font-weight:400;color:var(--ink2)}
+#pop .seg3{display:grid;grid-template-columns:repeat(3,1fr);margin:0 12px 6px;background:var(--fill);border-radius:9px;padding:2px;position:relative}
+#pop .seg3 button{height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:500;position:relative;z-index:1}
+#pop .seg3 svg.i{width:15px;height:15px}
+#pop .seg3::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3);border-radius:7px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .3s var(--ease);transform:translateX(calc(var(--k,0)*100%))}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;min-height:44px;width:100%;text-align:left}
+.sw+.sw{border-top:.5px solid var(--sep)}
+.tog{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;transition:background .25s}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .3s var(--spring)}
+[aria-checked=true] .tog{background:#34c759}
+[aria-checked=true] .tog::after{transform:translateX(20px)}
+
+/* toast */
+#toast{position:fixed;z-index:60;left:50%;top:calc(var(--navh,90px) + 10px);transform:translate(-50%,-14px) scale(.9);opacity:0;padding:8px 14px;border-radius:20px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;box-shadow:var(--shadow);pointer-events:none;transition:transform .4s var(--spring),opacity .25s;border:.5px solid var(--sep)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast svg.i{width:17px;height:17px;color:#34c759}
+
+/* help tour */
+#tour{position:fixed;inset:0;z-index:80;display:none}
+#tour.on{display:block}
+#spot{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.6);transition:all .45s var(--ease);pointer-events:none}
+#spot::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid rgba(255,255,255,.85);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{inset:-9px;opacity:.25}}
+#arrow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#arrow path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:draw .55s .15s var(--ease) forwards}
+#arrow .head{stroke-dasharray:none;stroke-dashoffset:0;animation:pop .3s .6s both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0}}
+#tip{position:fixed;width:min(320px,calc(100vw - 32px));border-radius:16px;padding:14px 16px 12px;box-shadow:var(--shadow);transition:top .45s var(--ease),left .45s var(--ease);border:.5px solid var(--sep)}
+#tip .n{font-size:12px;color:var(--ink2);font-weight:600}
+#tip h5{margin:2px 0 4px;font-size:17px;font-weight:600}
+#tip p{margin:0 0 10px;font-size:15px;color:var(--ink2)}
+#tip .tb{display:flex;align-items:center;gap:8px}
+#tip .dots{flex:1;display:flex;gap:5px}
+#tip .dots i{width:6px;height:6px;border-radius:3px;background:var(--ink3);transition:width .3s var(--ease),background .3s}
+#tip .dots i.on{width:16px;background:var(--blue)}
+#tip .tb button{height:34px;padding:0 14px;border-radius:17px;font-weight:600;font-size:14px}
+#tNext{background:var(--blue);color:#fff}
+#tBack{color:var(--blue)}
+#tX{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--ink2)}
+#tX svg{width:14px;height:14px;stroke-width:2.4}
+#tip.swap{animation:tipIn .35s var(--ease)}
+@keyframes tipIn{from{opacity:.2;transform:translateY(6px) scale(.97)}}
+
+.noanim *,.noanim *::before,.noanim *::after{transition:none!important;animation:none!important}
+.noanim #arrow path{stroke-dashoffset:0}
+</style>
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="3D map of Bible promises. Drag or arrow keys to rotate, plus and minus to zoom."></canvas>
+
+<header id="nav" class="glass">
+  <div class="bar">
+    <div class="ttl"><h1 data-t="title">Promises of God</h1><span id="sub">7,487 promises · 262 mapped</span></div>
+    <label class="sbox" id="sbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="" aria-label="Search promises" autocomplete="off"><button id="qx" type="button" aria-label="Clear search"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>
+    <button id="qc" type="button" data-t="cancel">Cancel</button>
+    <button class="ib" id="panBtn" aria-label="Hide panel" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg></button>
+    <button class="ib" id="searchBtn" aria-label="Search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+    <button class="ib" id="helpBtn" aria-label="Help guide"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8"/><path d="M12 17.2v.1"/></svg></button>
+    <button class="ib" id="setBtn" aria-label="Settings" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="prow"><button id="pick" aria-haspopup="true" aria-expanded="false" aria-label="Choose a theme"><span id="pickL"></span><svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="pickX" aria-label="Clear theme"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button><div class="vseg" id="vseg" role="group" aria-label="View"><button data-v="web" aria-label="3D web" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.2"/><circle cx="5.5" cy="17.5" r="2.2"/><circle cx="18.5" cy="17.5" r="2.2"/><path d="M11 8 6.7 15.5M13 8l4.3 7.5M7.7 17.5h8.6"/></svg></button><button data-v="arc" aria-label="Arc view" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0M10.2 18a1.8 1.8 0 0 1 3.6 0M2.5 20.5h19"/></svg></button></div></div>
+</header>
+
+<div id="ctrls" class="glass" role="toolbar" aria-label="Map controls">
+  <button id="zin" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zout" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="spinBtn" aria-label="Auto-rotate" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/></svg></button>
+  <button id="homeBtn" aria-label="Recenter map"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
+  <button id="fsBtn" aria-label="Full screen" aria-pressed="false"><svg class="i o" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i x" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+</div>
+<button id="cap" class="glass" aria-live="polite"></button>
+<button id="phandle" aria-label="Drag right to hide panel"><i></i></button>
+<button id="rot" class="glass" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><span></span></button>
+
+<section id="sheet" class="glass" aria-label="Details">
+  <div id="grab" role="button" tabindex="0" aria-label="Resize details sheet"><i></i></div>
+  <div id="panel" aria-live="polite"></div>
+</section>
+
+<div id="pop" class="glass" role="dialog" aria-label="Settings">
+  <h4 data-t="appearance">Appearance</h4>
+  <div class="seg3" id="modeSeg">
+    <button data-m="light"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><span data-t="light">Light</span></button>
+    <button data-m="dark"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span data-t="dark">Dark</span></button>
+    <button data-m="auto"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg><span data-t="auto">Auto</span></button>
+  </div>
+  <button class="sw" id="animSw" role="switch" aria-checked="true"><span data-t="anim">Animations</span><span class="tog"></span></button>
+  <button class="sw" id="motSw" role="switch" aria-checked="true"><span data-t="motion">Map motion</span><span class="tog"></span></button>
+  <button class="sw" id="spinSw" role="switch" aria-checked="true"><span data-t="spin">Auto-rotate map</span><span class="tog"></span></button>
+  <h4 data-t="lang">Language</h4>
+  <div class="seg3 seg2" id="langSeg"><button data-l="en">English</button><button data-l="zh">中文</button></div>
+</div>
+
+<div id="menu" class="glass" role="menu" aria-label="Themes"></div>
+<div id="toast" class="glass" role="status"></div>
+<div id="htip" role="tooltip"></div>
+<div id="aInfo" class="glass" role="dialog" aria-label="About the arc view"></div>
+
+<div id="tour" role="dialog" aria-label="Help guide">
+  <div id="spot"></div>
+  <svg id="arrow"></svg>
+  <div id="tip" class="glass">
+    <button id="tX" aria-label="Close guide"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+    <div class="n" id="tN"></div><h5 id="tT"></h5><p id="tD"></p>
+    <div class="tb"><div class="dots" id="tDots"></div><button id="tBack">Back</button><button id="tNext">Next</button></div>
+  </div>
+</div>
+
+<script>
+{
+const CATS={
+ sal:['Salvation & eternal life','green'],forg:['Forgiveness','green'],spirit:['The Holy Spirit','green'],heaven:['Heaven & Christ’s return','green'],
+ pres:['His presence','blue'],prot:['Protection','blue'],peace:['Peace & joy','blue'],rest:['Rest & renewal','blue'],
+ prov:['Provision','yellow'],guide:['Guidance & wisdom','yellow'],pray:['Answered prayer','yellow'],hope:['Victory & hope','yellow'],reward:['Blessings & rewards','yellow'],
+ str:['Strength','red'],heal:['Comfort & healing','red'],love:['Love & faithfulness','red'],
+ cov:['Covenant promises','grey'],fam:['Children & family','grey']
+};
+// cat|reference|promise (paraphrased)|extra categories
+const RAW=`sal|John 3:16|Whoever believes in the Son will not perish but have eternal life.
+sal|Romans 10:9|Confess Jesus as Lord and believe God raised him, and you will be saved.
+sal|Romans 10:13|Everyone who calls on the name of the Lord will be saved.|pray
+sal|John 5:24|Whoever hears and believes has eternal life and has passed from death to life.
+sal|John 10:28|I give them eternal life; no one will snatch them out of my hand.|prot
+sal|John 6:37|Whoever comes to me I will never cast out.
+sal|John 11:25|Whoever believes in me, though he die, yet shall he live.|heaven
+sal|Ephesians 2:8|You are saved by grace through faith; it is the gift of God.
+sal|Acts 16:31|Believe in the Lord Jesus and you will be saved, you and your household.|fam
+sal|Romans 6:23|The free gift of God is eternal life in Christ Jesus.
+sal|1 John 5:11|God gave us eternal life, and this life is in his Son.
+sal|Titus 3:5|He saved us by his mercy, through the washing of regeneration.
+sal|2 Corinthians 5:17|Anyone in Christ is a new creation; the old has passed away.|rest
+sal|John 1:12|All who receive him are given the right to become children of God.
+sal|Revelation 3:20|If anyone opens the door, I will come in and eat with him.|pres
+sal|Hebrews 7:25|He is able to save completely those who come to God through him.
+sal|Philippians 1:6|He who began a good work in you will carry it on to completion.|hope
+sal|Jude 1:24|He is able to keep you from stumbling and present you blameless.|prot
+sal|Romans 8:1|There is no condemnation for those who are in Christ Jesus.|forg
+sal|John 3:36|Whoever believes in the Son has eternal life.
+forg|1 John 1:9|If we confess our sins, he is faithful to forgive and cleanse us.
+forg|Psalm 103:12|As far as the east is from the west, he removes our transgressions.
+forg|Isaiah 43:25|I blot out your transgressions and remember your sins no more.
+forg|Micah 7:19|He will cast all our sins into the depths of the sea.
+forg|Jeremiah 31:34|I will forgive their iniquity and remember their sin no more.|cov
+forg|Hebrews 8:12|I will be merciful and remember their sins no more.|cov
+forg|Acts 3:19|Repent, that your sins may be blotted out and times of refreshing come.|rest
+forg|2 Chronicles 7:14|If my people humble themselves and pray, I will forgive and heal their land.|pray|heal
+forg|Isaiah 55:7|Return to the Lord and he will abundantly pardon.
+forg|Ephesians 1:7|In him we have redemption through his blood, the forgiveness of sins.
+forg|Colossians 1:13|He delivered us from darkness into the kingdom of his Son.|sal
+forg|Proverbs 28:13|Whoever confesses and forsakes his sins will obtain mercy.
+forg|Matthew 6:14|If you forgive others, your heavenly Father will forgive you.
+forg|Isaiah 1:18|Though your sins are like scarlet, they shall be white as snow.
+forg|Psalm 86:5|The Lord is good and forgiving, abounding in love to all who call.|love
+pres|Deuteronomy 31:6|He will not leave you or forsake you.|str
+pres|Hebrews 13:5|I will never leave you nor forsake you.|prov
+pres|Matthew 28:20|I am with you always, to the end of the age.
+pres|Joshua 1:9|The Lord your God is with you wherever you go.|str
+pres|Isaiah 43:2|When you pass through the waters, I will be with you.|prot
+pres|Psalm 23:4|I will fear no evil, for you are with me.|heal
+pres|Matthew 18:20|Where two or three gather in my name, I am there among them.|pray
+pres|James 4:8|Draw near to God and he will draw near to you.
+pres|Psalm 139:10|Even there your hand shall lead me, and your right hand hold me.|guide
+pres|Zephaniah 3:17|The Lord is in your midst; he will rejoice over you with singing.|love
+pres|Psalm 145:18|The Lord is near to all who call on him in truth.|pray
+pres|Jeremiah 29:13|You will seek me and find me when you seek me with all your heart.
+pres|John 14:23|My Father will love him, and we will make our home with him.|love
+pres|Exodus 33:14|My presence will go with you, and I will give you rest.|rest
+pres|Genesis 28:15|I am with you and will keep you wherever you go.|cov|prot
+prot|Psalm 91:1|Whoever dwells in the shelter of the Most High will rest in his shadow.|rest
+prot|Psalm 91:11|He will command his angels concerning you, to guard you in all your ways.
+prot|Psalm 121:7|The Lord will keep you from all evil; he will keep your life.
+prot|Psalm 121:8|The Lord will keep your going out and your coming in forever.
+prot|Isaiah 54:17|No weapon formed against you shall prosper.|hope
+prot|2 Thessalonians 3:3|The Lord is faithful; he will establish you and guard you from the evil one.|love
+prot|Psalm 34:7|The angel of the Lord encamps around those who fear him and delivers them.
+prot|Proverbs 18:10|The name of the Lord is a strong tower; the righteous run into it and are safe.
+prot|Psalm 46:1|God is our refuge and strength, a very present help in trouble.|str
+prot|1 Corinthians 10:13|God will not let you be tempted beyond your ability; he will provide a way out.|love
+prot|Psalm 32:7|You are my hiding place; you preserve me from trouble.
+prot|Nahum 1:7|The Lord is a stronghold in the day of trouble; he knows those who trust him.
+prot|Psalm 4:8|In peace I will lie down and sleep; you alone make me dwell in safety.|peace
+prot|Deuteronomy 33:27|The eternal God is your dwelling place; underneath are the everlasting arms.
+prot|Psalm 34:19|Many are the afflictions of the righteous, but the Lord delivers him from them all.|heal
+prot|Exodus 14:14|The Lord will fight for you; you need only to be still.|hope
+prot|Psalm 27:1|The Lord is my light and my salvation; whom shall I fear?
+prot|Psalm 91:4|He will cover you with his feathers; under his wings you will find refuge.
+prov|Philippians 4:19|My God will supply every need of yours according to his riches in glory.
+prov|Matthew 6:33|Seek first his kingdom, and all these things will be added to you.|guide
+prov|Psalm 23:1|The Lord is my shepherd; I shall not want.|guide
+prov|Psalm 37:25|I have not seen the righteous forsaken or his children begging bread.|fam
+prov|Malachi 3:10|Bring the full tithe, and see if I will not open the windows of heaven.|reward
+prov|Luke 6:38|Give, and it will be given to you: good measure, pressed down, running over.|reward
+prov|2 Corinthians 9:8|God is able to make all grace abound to you, having all sufficiency in all things.
+prov|Psalm 84:11|No good thing does he withhold from those who walk uprightly.|reward
+prov|Psalm 34:10|Those who seek the Lord lack no good thing.
+prov|Matthew 6:26|Your heavenly Father feeds the birds; are you not of more value than they?
+prov|Proverbs 3:9|Honour the Lord with your wealth, and your barns will be filled with plenty.|reward
+prov|Psalm 37:4|Delight yourself in the Lord, and he will give you the desires of your heart.|pray
+prov|Deuteronomy 8:18|He gives you power to get wealth, to confirm his covenant.|cov
+prov|Psalm 145:16|You open your hand and satisfy the desire of every living thing.
+prov|Genesis 22:14|The Lord will provide.|cov
+prov|Isaiah 58:11|The Lord will guide you continually and satisfy your desire in dry places.|guide
+peace|John 14:27|Peace I leave with you; my peace I give to you.|pres
+peace|Philippians 4:7|The peace of God, which surpasses understanding, will guard your hearts.|pray
+peace|Isaiah 26:3|You keep in perfect peace the one whose mind is stayed on you.
+peace|John 16:33|In me you may have peace; take heart, I have overcome the world.|hope
+peace|Romans 5:1|Justified by faith, we have peace with God.|sal
+peace|Numbers 6:24|The Lord bless you and keep you… and give you peace.|reward
+peace|Psalm 29:11|The Lord will bless his people with peace.|str
+peace|Romans 15:13|The God of hope will fill you with all joy and peace in believing.|hope
+peace|Psalm 119:165|Great peace have those who love your law; nothing makes them stumble.
+peace|Proverbs 16:7|When a man’s ways please the Lord, he makes even his enemies to be at peace with him.
+peace|Isaiah 32:17|The effect of righteousness will be peace, quietness and trust forever.
+peace|John 15:11|My joy will be in you, and your joy will be full.
+peace|Psalm 16:11|In your presence there is fullness of joy.|pres
+peace|John 16:22|Your heart will rejoice, and no one will take your joy from you.
+str|Isaiah 40:31|Those who wait on the Lord shall renew their strength and mount up with wings as eagles.|rest
+str|Philippians 4:13|I can do all things through him who strengthens me.
+str|2 Corinthians 12:9|My grace is sufficient for you; my power is made perfect in weakness.
+str|Isaiah 40:29|He gives power to the faint and increases the strength of the weak.
+str|Psalm 73:26|My flesh and heart may fail, but God is the strength of my heart forever.
+str|Nehemiah 8:10|The joy of the Lord is your strength.|peace
+str|Ephesians 3:16|He will strengthen you with power through his Spirit in your inner being.|spirit
+str|Psalm 18:32|God equips me with strength and makes my way blameless.
+str|Habakkuk 3:19|The Lord God is my strength; he makes my feet like the deer’s.
+str|Isaiah 41:10|Fear not, I am with you; I will strengthen you and uphold you.|pres
+str|Deuteronomy 33:25|As your days, so shall your strength be.
+str|Psalm 138:3|On the day I called, you answered me and increased strength in my soul.|pray
+str|Zechariah 4:6|Not by might, nor by power, but by my Spirit, says the Lord.|spirit
+str|Psalm 55:22|Cast your burden on the Lord, and he will sustain you.|heal
+guide|Proverbs 3:6|In all your ways acknowledge him, and he will make your paths straight.
+guide|James 1:5|If any of you lacks wisdom, ask God, who gives generously.|pray
+guide|Psalm 32:8|I will instruct you and teach you the way you should go.
+guide|Isaiah 30:21|Your ears will hear a word behind you: This is the way, walk in it.
+guide|Psalm 37:23|The steps of a man are established by the Lord.
+guide|Proverbs 16:3|Commit your work to the Lord, and your plans will be established.
+guide|Psalm 48:14|This God is our God forever; he will guide us forever.
+guide|Isaiah 42:16|I will lead the blind by a way they do not know and turn darkness into light.
+guide|John 8:12|Whoever follows me will not walk in darkness but will have the light of life.
+guide|Proverbs 2:6|The Lord gives wisdom; from his mouth come knowledge and understanding.
+guide|Psalm 25:9|He leads the humble in what is right and teaches them his way.
+guide|Jeremiah 29:11|I know the plans I have for you: plans for welfare, to give you a future and a hope.|hope
+pray|Matthew 7:7|Ask, and it will be given; seek, and you will find; knock, and it will be opened.
+pray|John 14:13|Whatever you ask in my name, this I will do.
+pray|1 John 5:14|If we ask anything according to his will, he hears us.
+pray|Mark 11:24|Whatever you ask in prayer, believe that you have received it, and it will be yours.
+pray|Jeremiah 33:3|Call to me and I will answer you and tell you great and hidden things.|guide
+pray|Psalm 50:15|Call on me in the day of trouble; I will deliver you.|prot
+pray|Isaiah 65:24|Before they call I will answer; while they are yet speaking I will hear.
+pray|John 15:7|If you abide in me, ask whatever you wish, and it will be done for you.
+pray|Psalm 91:15|He will call on me and I will answer him; I will be with him in trouble.|pres
+pray|Matthew 18:19|If two of you agree on earth about anything they ask, it will be done.
+pray|James 5:16|The prayer of a righteous person has great power.
+pray|Psalm 145:19|He fulfils the desire of those who fear him; he hears their cry and saves them.
+pray|1 John 3:22|Whatever we ask we receive, because we keep his commandments.|reward
+pray|Matthew 21:22|Whatever you ask in prayer, you will receive, if you have faith.
+pray|Psalm 34:17|When the righteous cry for help, the Lord hears and delivers them.|prot
+heal|Psalm 147:3|He heals the brokenhearted and binds up their wounds.
+heal|Psalm 34:18|The Lord is near to the brokenhearted and saves the crushed in spirit.|pres
+heal|2 Corinthians 1:4|He comforts us in all our affliction.
+heal|Matthew 5:4|Blessed are those who mourn, for they shall be comforted.|reward
+heal|Exodus 15:26|I am the Lord who heals you.|cov
+heal|Jeremiah 30:17|I will restore health to you and heal your wounds.
+heal|James 5:15|The prayer of faith will save the one who is sick; the Lord will raise him up.|pray
+heal|Isaiah 53:5|By his wounds we are healed.|sal
+heal|Psalm 103:3|He forgives all your iniquity and heals all your diseases.|forg
+heal|Psalm 30:5|Weeping may last for the night, but joy comes with the morning.|peace
+heal|Isaiah 61:3|He gives beauty for ashes and the oil of gladness for mourning.
+heal|John 14:18|I will not leave you as orphans; I will come to you.|pres
+heal|1 Peter 5:7|Cast all your anxieties on him, because he cares for you.|peace
+heal|Joel 2:25|I will restore to you the years the locust has eaten.|hope
+heal|Isaiah 66:13|As one whom his mother comforts, so I will comfort you.
+spirit|Acts 1:8|You will receive power when the Holy Spirit comes upon you.|str
+spirit|John 14:16|The Father will give you another Helper, to be with you forever.|pres
+spirit|Luke 11:13|The Father will give the Holy Spirit to those who ask him.|pray
+spirit|Acts 2:38|Repent and be baptised, and you will receive the gift of the Holy Spirit.|forg
+spirit|Joel 2:28|I will pour out my Spirit on all flesh.
+spirit|Ezekiel 36:26|I will give you a new heart and put a new spirit within you.|cov|rest
+spirit|John 14:26|The Helper will teach you all things and bring to remembrance all I said.|guide
+spirit|John 16:13|The Spirit of truth will guide you into all the truth.|guide
+spirit|Romans 8:26|The Spirit helps us in our weakness and intercedes for us.|pray
+spirit|Ephesians 1:13|You were sealed with the promised Holy Spirit, the guarantee of our inheritance.|heaven
+spirit|John 7:38|Rivers of living water will flow from within whoever believes.
+spirit|Romans 8:11|He who raised Christ will give life to your mortal bodies through his Spirit.|heaven
+love|Romans 8:39|Nothing in all creation will be able to separate us from the love of God.|prot
+love|Jeremiah 31:3|I have loved you with an everlasting love.
+love|Lamentations 3:22|His mercies never come to an end; they are new every morning.|rest
+love|Isaiah 54:10|The mountains may depart, but my steadfast love shall not depart from you.|cov
+love|Romans 8:28|For those who love God, all things work together for good.|hope
+love|Isaiah 49:16|I will not forget you; I have engraved you on the palms of my hands.
+love|1 Corinthians 1:9|God is faithful, by whom you were called into fellowship with his Son.
+love|Numbers 23:19|God is not man, that he should lie; has he spoken and will he not fulfil it?
+love|2 Timothy 2:13|If we are faithless, he remains faithful.
+love|Psalm 103:17|The steadfast love of the Lord is from everlasting to everlasting on those who fear him.|fam
+love|Deuteronomy 7:9|He keeps covenant and steadfast love to a thousand generations.|cov|fam
+love|Isaiah 46:4|Even to your old age I am he; I will carry you and save you.|prot
+love|Joshua 21:45|Not one word of all the good promises the Lord made failed; all came to pass.|cov
+love|1 Kings 8:56|Not one word has failed of all his good promise.|cov
+love|2 Corinthians 1:20|All the promises of God find their Yes in him.|sal
+love|2 Peter 1:4|He has granted to us his precious and very great promises.|spirit
+hope|Romans 8:37|In all these things we are more than conquerors through him who loved us.|love
+hope|1 Corinthians 15:57|God gives us the victory through our Lord Jesus Christ.
+hope|1 John 5:4|Everyone born of God overcomes the world.
+hope|Deuteronomy 20:4|The Lord goes with you to fight for you and to give you victory.|prot
+hope|Romans 16:20|The God of peace will soon crush Satan under your feet.|peace
+hope|James 4:7|Resist the devil, and he will flee from you.
+hope|Isaiah 43:19|I am doing a new thing; I will make a way in the wilderness.|guide
+hope|Romans 5:5|Hope does not put us to shame.
+hope|Galatians 6:9|In due season we will reap, if we do not give up.|reward
+hope|James 1:12|Whoever remains steadfast under trial will receive the crown of life.|reward
+hope|Psalm 126:5|Those who sow in tears shall reap with shouts of joy.|heal
+hope|1 Corinthians 15:58|Your labour in the Lord is not in vain.|reward
+heaven|John 14:2|I go to prepare a place for you; I will come again and take you to myself.
+heaven|Acts 1:11|This Jesus will come back in the same way you saw him go.
+heaven|1 Thessalonians 4:17|We will be caught up together with them, and we will always be with the Lord.|pres
+heaven|Revelation 22:12|I am coming soon, bringing my reward with me.|reward
+heaven|1 Corinthians 15:52|In the twinkling of an eye, the dead will be raised and we shall be changed.
+heaven|Philippians 3:21|He will transform our lowly body to be like his glorious body.
+heaven|2 Peter 3:13|We wait for new heavens and a new earth, in which righteousness dwells.
+heaven|1 John 3:2|When he appears we shall be like him.
+heaven|Revelation 21:3|God will dwell with his people; they will be his people.|pres|cov
+heaven|Revelation 21:4|He will wipe away every tear; death shall be no more.|heal
+heaven|Daniel 12:2|Many who sleep in the dust shall awake, some to everlasting life.
+heaven|2 Timothy 4:8|A crown of righteousness awaits all who have loved his appearing.|reward
+heaven|Matthew 24:31|He will send his angels to gather his elect from the four winds.
+heaven|John 6:40|Everyone who believes will have eternal life; I will raise him up on the last day.|sal
+heaven|1 Peter 1:4|An inheritance that is imperishable is kept in heaven for you.
+heaven|Revelation 3:21|The one who conquers will sit with me on my throne.|hope
+rest|Matthew 11:28|Come to me, all who are weary, and I will give you rest.|heal
+rest|Psalm 23:2|He makes me lie down in green pastures; he restores my soul.|prov
+rest|Hebrews 4:9|A Sabbath rest remains for the people of God.|heaven
+rest|Psalm 127:2|He gives to his beloved sleep.
+rest|Jeremiah 31:25|I will satisfy the weary soul and replenish every languishing soul.
+rest|2 Corinthians 4:16|Our inner self is being renewed day by day.
+rest|Isaiah 30:15|In returning and rest you shall be saved; in quietness and trust is your strength.|str
+rest|Matthew 11:29|Learn from me, and you will find rest for your souls.
+cov|Genesis 3:15|The woman’s offspring will crush the serpent’s head.|sal
+cov|Genesis 8:22|While the earth remains, seedtime and harvest shall not cease.|prov
+cov|Genesis 9:11|Never again will a flood destroy the earth; the rainbow is the sign.
+cov|Genesis 12:2|I will make you a great nation and bless you.|reward
+cov|Genesis 12:3|In you all the families of the earth shall be blessed.
+cov|Genesis 15:5|Your offspring will be as many as the stars.|fam
+cov|Genesis 17:7|An everlasting covenant: to be God to you and your offspring after you.|fam
+cov|2 Samuel 7:16|Your house and kingdom shall be made sure forever; your throne established.
+cov|Jeremiah 31:33|I will put my law within them and write it on their hearts; I will be their God.|spirit
+cov|Isaiah 7:14|The virgin shall conceive and bear a son, and call his name Immanuel.|pres
+cov|Isaiah 9:6|To us a child is born; of his government and peace there will be no end.|peace
+cov|Micah 5:2|From Bethlehem shall come one who is to be ruler in Israel.
+cov|Deuteronomy 18:15|The Lord will raise up for you a prophet like me.
+cov|Ezekiel 37:26|I will make a covenant of peace with them, an everlasting covenant.|peace
+cov|Hebrews 8:10|I will put my laws into their minds and be their God.
+reward|Deuteronomy 28:2|If you obey the Lord, all these blessings shall come upon you and overtake you.
+reward|Joshua 1:8|Meditate on the law day and night, and you will make your way prosperous.|guide
+reward|Psalm 1:3|He is like a tree planted by streams of water; whatever he does prospers.
+reward|John 14:21|Whoever keeps my commandments, I will love him and show myself to him.|love|pres
+reward|Ephesians 6:3|Honour your father and mother, that it may go well with you and you may live long.|fam
+reward|James 1:25|The doer who acts will be blessed in his doing.
+reward|Proverbs 3:2|Keep my commandments; they add length of days and peace.|peace
+reward|Isaiah 1:19|If you are willing and obedient, you shall eat the good of the land.|prov
+reward|Matthew 5:3|Blessed are the poor in spirit, for theirs is the kingdom of heaven.|heaven
+reward|Matthew 5:5|Blessed are the meek, for they shall inherit the earth.
+reward|Matthew 5:6|Those who hunger and thirst for righteousness shall be satisfied.|prov
+reward|Matthew 5:7|Blessed are the merciful, for they shall receive mercy.|forg
+reward|Matthew 5:8|Blessed are the pure in heart, for they shall see God.|pres
+reward|Matthew 5:9|Blessed are the peacemakers, for they shall be called sons of God.|peace
+reward|Matthew 5:10|Those persecuted for righteousness’ sake: theirs is the kingdom of heaven.|heaven
+reward|Hebrews 11:6|He rewards those who seek him.|pray
+reward|Matthew 6:6|Your Father who sees in secret will reward you.|pray
+reward|Matthew 10:42|Whoever gives a cup of cold water to one of these will not lose his reward.
+reward|Matthew 19:29|Everyone who has left houses or family for my sake will receive a hundredfold and inherit eternal life.|sal|fam
+reward|Psalm 112:2|The man who fears the Lord: his offspring will be mighty in the land.|fam
+fam|Proverbs 22:6|Train up a child in the way he should go; when old he will not depart from it.|guide
+fam|Isaiah 54:13|All your children shall be taught by the Lord; great shall be their peace.|peace
+fam|Isaiah 44:3|I will pour my Spirit on your offspring and my blessing on your descendants.|spirit
+fam|Psalm 128:3|Your children will be like olive shoots around your table.|reward
+fam|Psalm 68:6|God settles the solitary in a home.|heal
+fam|Psalm 27:10|Though my father and mother forsake me, the Lord will take me in.|love
+fam|Isaiah 59:21|My Spirit and my words shall not depart from your offspring.|spirit|cov
+fam|Psalm 68:5|God is a father of the fatherless and protector of widows.|prot
+fam|Proverbs 20:7|The children of the righteous are blessed after him.|reward`;
+const CATS_ZH={sal:'救恩与永生',forg:'罪得赦免',spirit:'圣灵',heaven:'天家与主再来',pres:'主的同在',prot:'保护',peace:'平安与喜乐',rest:'安息与更新',prov:'供应',guide:'引导与智慧',pray:'祷告蒙应允',hope:'得胜与盼望',reward:'祝福与赏赐',str:'力量',heal:'安慰与医治',love:'慈爱与信实',cov:'立约的应许',fam:'儿女与家庭'};
+const GROUPS_ZH={green:'基督里的新生命',blue:'平安与保守',yellow:'供应与引导',red:'力量与慈爱',grey:'圣约与家庭'};
+const BOOK_ZH={'Genesis':'创世记','Exodus':'出埃及记','Numbers':'民数记','Deuteronomy':'申命记','Joshua':'约书亚记','2 Samuel':'撒母耳记下','1 Kings':'列王纪上','2 Chronicles':'历代志下','Nehemiah':'尼希米记','Psalm':'诗篇','Proverbs':'箴言','Isaiah':'以赛亚书','Jeremiah':'耶利米书','Lamentations':'耶利米哀歌','Ezekiel':'以西结书','Daniel':'但以理书','Joel':'约珥书','Micah':'弥迦书','Nahum':'那鸿书','Habakkuk':'哈巴谷书','Zephaniah':'西番雅书','Zechariah':'撒迦利亚书','Malachi':'玛拉基书','Matthew':'马太福音','Mark':'马可福音','Luke':'路加福音','John':'约翰福音','Acts':'使徒行传','Romans':'罗马书','1 Corinthians':'哥林多前书','2 Corinthians':'哥林多后书','Galatians':'加拉太书','Ephesians':'以弗所书','Philippians':'腓立比书','Colossians':'歌罗西书','1 Thessalonians':'帖撒罗尼迦前书','2 Thessalonians':'帖撒罗尼迦后书','2 Timothy':'提摩太后书','Titus':'提多书','Hebrews':'希伯来书','James':'雅各书','1 Peter':'彼得前书','2 Peter':'彼得后书','1 John':'约翰一书','Jude':'犹大书','Revelation':'启示录'};
+// one line per promise, same order as RAW
+const RAW_ZH=`信子的人不至灭亡，反得永生。
+口里认耶稣为主，心里信神叫他从死里复活，就必得救。
+凡求告主名的，就必得救。
+听我话又信的人有永生，是已经出死入生了。
+我赐给他们永生，谁也不能从我手里把他们夺去。
+凡到我这里来的，我总不丢弃他。
+信我的人虽然死了，也必复活。
+你们得救是本乎恩，也因着信；这乃是神所赐的。
+当信主耶稣，你和你一家都必得救。
+神的恩赐，在基督耶稣里乃是永生。
+神赐给我们永生，这永生也是在他儿子里面。
+他救了我们，是照他的怜悯，借着重生的洗。
+若有人在基督里，他就是新造的人，旧事已过。
+凡接待他的，他就赐他们权柄作神的儿女。
+若有人开门，我要进到他那里，与他一同坐席。
+凡靠着他进到神面前的人，他都能拯救到底。
+那在你们心里动了善工的，必成全这工。
+他能保守你们不失脚，无瑕无疵地站在他面前。
+如今那些在基督耶稣里的，就不定罪了。
+信子的人有永生。
+我们若认自己的罪，神是信实的，必要赦免我们，洗净我们。
+东离西有多远，他叫我们的过犯离我们也有多远。
+我涂抹你的过犯，我也不记念你的罪恶。
+他要将我们的一切罪投于深海。
+我要赦免他们的罪孽，不再记念他们的罪恶。
+我要宽恕他们的不义，不再记念他们的罪愆。
+你们当悔改归正，使你们的罪得以涂抹，安舒的日子就必来到。
+我的子民若自卑、祷告，我必赦免他们的罪，医治他们的地。
+归向耶和华，他必广行赦免。
+我们借这爱子的血得蒙救赎，过犯得以赦免。
+他救我们脱离了黑暗的权势，迁到他爱子的国里。
+承认离弃罪过的，必蒙怜恤。
+你们饶恕人的过犯，你们的天父也必饶恕你们。
+你们的罪虽像朱红，必变成雪白。
+主本为良善，乐意饶恕人，以丰盛的慈爱待一切求告他的人。
+他必不撇下你，也不丢弃你。
+我总不撇下你，也不丢弃你。
+我就常与你们同在，直到世界的末了。
+你无论往哪里去，耶和华你的神必与你同在。
+你从水中经过，我必与你同在。
+我也不怕遭害，因为你与我同在。
+哪里有两三个人奉我的名聚会，那里就有我在他们中间。
+你们亲近神，神就必亲近你们。
+就是在那里，你的手必引导我，你的右手也必扶持我。
+耶和华在你中间，必因你欢欣喜乐而歌唱。
+凡诚心求告耶和华的，耶和华便与他们相近。
+你们寻求我，若专心寻求我，就必寻见。
+我父必爱他，我们要到他那里去，与他同住。
+我必亲自和你同去，使你得安息。
+我与你同在，你无论往哪里去，我必保佑你。
+住在至高者隐密处的，必住在全能者的荫下。
+他要为你吩咐他的使者，在你行的一切道路上保护你。
+耶和华要保护你，免受一切的灾害；他要保护你的性命。
+你出你入，耶和华要保护你，从今时直到永远。
+凡为攻击你造成的器械必不利用。
+主是信实的，要坚固你们，保护你们脱离那恶者。
+耶和华的使者在敬畏他的人四围安营，搭救他们。
+耶和华的名是坚固台，义人奔入便得安稳。
+神是我们的避难所，是我们的力量，是我们在患难中随时的帮助。
+神必不叫你们受试探过于所能受的，总要开一条出路。
+你是我藏身之处，你必保佑我脱离苦难。
+耶和华本为善，在患难的日子为人的保障，并且认得那些投靠他的人。
+我必安然躺下睡觉，因为独有你使我安然居住。
+永生的神是你的居所，他永久的膀臂在你以下。
+义人多有苦难，但耶和华救他脱离这一切。
+耶和华必为你们争战，你们只管静默。
+耶和华是我的亮光，是我的拯救，我还怕谁呢？
+他必用自己的翎毛遮蔽你，你要投靠在他的翅膀底下。
+我的神必照他荣耀的丰富，使你们一切所需用的都充足。
+你们要先求他的国，这些东西都要加给你们了。
+耶和华是我的牧者，我必不致缺乏。
+我未曾见过义人被弃，也未见过他的后裔讨饭。
+将当纳的十分之一全然送入仓库，看我是否为你们敞开天上的窗户。
+你们要给人，就必有给你们的，并且用十足的升斗，连摇带按，上尖下流。
+神能将各样的恩惠多多地加给你们，使你们凡事常常充足。
+他未尝留下一样好处不给那些行动正直的人。
+寻求耶和华的，什么好处都不缺。
+天父尚且养活飞鸟，你们不比飞鸟贵重得多吗？
+你要以财物尊荣耶和华，你的仓房必充满有余。
+当以耶和华为乐，他就将你心里所求的赐给你。
+得货财的力量是他给你的，为要坚定他的约。
+你张手，使有生气的都随愿饱足。
+耶和华必预备。
+耶和华也必时常引导你，在干旱之地使你心满意足。
+我留下平安给你们，我将我的平安赐给你们。
+神所赐出人意外的平安，必在基督耶稣里保守你们的心。
+坚心倚赖你的，你必保守他十分平安。
+在我里面有平安；你们可以放心，我已经胜了世界。
+我们既因信称义，就借着主耶稣基督得与神相和。
+愿耶和华赐福给你，保护你……赐你平安。
+耶和华必赐平安的福给他的百姓。
+愿使人有盼望的神，因信将诸般的喜乐、平安充满你们的心。
+爱你律法的人有大平安，什么都不能使他们绊脚。
+人所行的若蒙耶和华喜悦，耶和华也使他的仇敌与他和好。
+公义的果效必是平安，结局是平稳，直到永远。
+我的喜乐存在你们心里，并使你们的喜乐可以满足。
+在你面前有满足的喜乐。
+你们的心就喜乐了，这喜乐也没有人能夺去。
+等候耶和华的必重新得力，他们必如鹰展翅上腾。
+我靠着那加给我力量的，凡事都能做。
+我的恩典够你用的，因为我的能力是在人的软弱上显得完全。
+疲乏的，他赐能力；软弱的，他加力量。
+我的肉体和我的心肠衰残，但神是我心里的力量，直到永远。
+靠耶和华而得的喜乐是你们的力量。
+他按着丰盛的荣耀，借着他的灵，叫你们心里的力量刚强起来。
+唯有那以力量束我的腰、使我行为完全的，他是神。
+主耶和华是我的力量，他使我的脚快如母鹿的蹄。
+你不要害怕，因为我与你同在；我必坚固你，扶持你。
+你的日子如何，你的力量也必如何。
+我呼求的日子，你就应允我，鼓励我，使我心里有能力。
+不是倚靠势力，不是倚靠才能，乃是倚靠我的灵方能成事。
+你要把你的重担卸给耶和华，他必抚养你。
+在你一切所行的事上都要认定他，他必指引你的路。
+你们中间若有缺少智慧的，应当求那厚赐与众人的神。
+我要教导你，指示你当行的路。
+你或向左或向右，你必听见后边有声音说：这是正路，要行在其间。
+义人的脚步被耶和华立定。
+你所做的要交托耶和华，你所谋的就必成立。
+这神永永远远为我们的神，他必作我们引路的。
+我要引瞎子行不认识的道，在他们面前使黑暗变为光明。
+跟从我的，就不在黑暗里走，必要得着生命的光。
+耶和华赐人智慧，知识和聪明都由他口而出。
+他必按公平引领谦卑人，将他的道教训他们。
+我知道我向你们所怀的意念，是赐平安的意念，要叫你们末后有指望。
+你们祈求，就给你们；寻找，就寻见；叩门，就给你们开门。
+你们奉我的名无论求什么，我必成就。
+我们若照他的旨意求什么，他就听我们。
+凡你们祷告祈求的，无论是什么，只要信是得着的，就必得着。
+你求告我，我就应允你，并将你所不知道的大事指示你。
+在患难之日求告我，我必搭救你。
+他们尚未求告，我就应允；正说话的时候，我就垂听。
+你们若常在我里面，凡你们所愿意的，祈求，就给你们成就。
+他若求告我，我就应允他；他在急难中，我要与他同在。
+若是你们中间有两个人同心合意地求什么事，必为他们成全。
+义人祈祷所发的力量是大有功效的。
+敬畏他的，他必成就他们的心愿，也必听他们的呼求，拯救他们。
+我们一切所求的，就从他得着，因为我们遵守他的命令。
+你们祷告，无论求什么，只要信，就必得着。
+义人呼求，耶和华听见了，便救他们脱离一切患难。
+他医好伤心的人，裹好他们的伤处。
+耶和华靠近伤心的人，拯救灵性痛悔的人。
+我们在一切患难中，他就安慰我们。
+哀恸的人有福了，因为他们必得安慰。
+我耶和华是医治你的。
+我必使你痊愈，医好你的伤痛。
+出于信心的祈祷要救那病人，主必叫他起来。
+因他受的鞭伤，我们得医治。
+他赦免你的一切罪孽，医治你的一切疾病。
+一宿虽然有哭泣，早晨便必欢呼。
+他赐华冠代替灰尘，喜乐油代替悲哀。
+我不撇下你们为孤儿，我必到你们这里来。
+你们要将一切的忧虑卸给神，因为他顾念你们。
+蝗虫所吃的那些年，我要补还你们。
+母亲怎样安慰儿子，我就照样安慰你们。
+圣灵降临在你们身上，你们就必得着能力。
+父就另外赐给你们一位保惠师，叫他永远与你们同在。
+天父岂不更将圣灵给求他的人吗？
+你们各人要悔改受洗，就必领受所赐的圣灵。
+我要将我的灵浇灌凡有血气的。
+我要赐给你们一个新心，将新灵放在你们里面。
+保惠师要将一切的事指教你们，并且叫你们想起我对你们所说的一切话。
+真理的圣灵要引导你们明白一切的真理。
+我们的软弱有圣灵帮助，圣灵亲自替我们祷告。
+你们受了所应许的圣灵为印记，这圣灵是我们得基业的凭据。
+信我的人，从他腹中要流出活水的江河来。
+那叫基督复活的，也必借着他的灵，使你们必死的身体又活过来。
+无论是什么受造之物，都不能叫我们与神的爱隔绝。
+我以永远的爱爱你。
+他的怜悯不致断绝，每早晨这都是新的。
+大山可以挪开，但我的慈爱必不离开你。
+万事都互相效力，叫爱神的人得益处。
+我却不忘记你，看哪，我将你铭刻在我掌上。
+神是信实的，你们原是被他所召，好与他儿子一同得分。
+神非人，必不致说谎；他说话岂不照着行呢？
+我们纵然失信，他仍是可信的。
+耶和华的慈爱归于敬畏他的人，从亙古到永远。
+他向爱他、守他诫命的人守约，施慈爱，直到千代。
+直到你们年老，我仍这样；我必怀搋，也必拯救。
+耶和华应许赐福的话，一句也没有落空，都应验了。
+凡他所应许赐福的话，一句都没有落空。
+神的应许，不论有多少，在基督都是是的。
+他已将又宝贵又极大的应许赐给我们。
+靠着爱我们的主，在这一切的事上已经得胜有余了。
+感谢神，使我们借着我们的主耶稣基督得胜。
+凡从神生的，就胜过世界。
+耶和华你们的神与你们同去，要为你们争战，拯救你们。
+赐平安的神快要将撒但践踏在你们脚下。
+你们要抵挡魔鬼，魔鬼就必离开你们逃跑了。
+我要做一件新事，必在旷野开道路。
+盼望不至于羞耻。
+我们行善不可丧志，若不灰心，到了时候就要收成。
+忍受试探的人是有福的，必得生命的冠冕。
+流泪撒种的，必欢呼收割。
+你们的劳苦在主里面不是徒然的。
+我去原是为你们预备地方去；我必再来接你们到我那里去。
+这离开你们被接升天的耶稣，你们见他怎样往天上去，他还要怎样来。
+我们必和他们一同被提，这样，我们就要和主永远同在。
+我必快来，赏罚在我。
+一霎时，眨眼之间，死人要复活，我们也要改变。
+他要将我们这卑贱的身体改变形状，和他自己荣耀的身体相似。
+我们照他的应许，盼望新天新地，有义居在其内。
+主若显现，我们必要像他。
+神要与人同住，他们要作他的子民。
+神要擦去他们一切的眼泪，不再有死亡。
+睡在尘埃中的，必有多人复醒，其中有得永生的。
+有公义的冠冕为我存留，也赐给凡爱慕他显现的人。
+他要差遣使者，将他的选民从四方都招聚了来。
+一切信子的人得永生，在末日我要叫他复活。
+可以得着不能朽坏的基业，为你们存留在天上。
+得胜的，我要赐他在我宝座上与我同坐。
+凡劳苦担重担的人可以到我这里来，我就使你们得安息。
+他使我躺卧在青草地上，他使我的灵魂苏醒。
+必另有一安息日的安息为神的子民存留。
+耶和华必叫他所亲爱的安然睡觉。
+疲倦的人，我使他饱饮；愁烦的人，我使他知足。
+我们内心却一天新似一天。
+你们得救在乎归回安息，你们得力在乎平静安稳。
+你们当学我的样式，这样，你们心里就必得享安息。
+女人的后裔要伤蛇的头。
+地还存留的时候，稼穑寒暑必永不停息。
+凡有血气的，不再被洪水灭绝；我把虹放在云彩中作立约的记号。
+我必叫你成为大国，我必赐福给你。
+地上的万族都要因你得福。
+你的后裔将要如天上的众星。
+我要与你并你的后裔坚定我的约，作永远的约，是要作你和你后裔的神。
+你的家和你的国必在我面前永远坚立，你的国位也必坚定。
+我要将我的律法放在他们里面，写在他们心上；我要作他们的神。
+必有童女怀孕生子，给他起名叫以马内利。
+因有一婴孩为我们而生；他的政权与平安必加增无穷。
+从伯利恒必有一位为我出来，在以色列中为我作掌权的。
+耶和华你的神要从你们中间给你兴起一位先知，像我。
+我要与他们立平安的约，这要作永约。
+我要将我的律法放在他们里面，我要作他们的神。
+你若听从耶和华你神的话，这以下的福必追随你，临到你身上。
+这律法书昼夜思想，你的道路就可以亨通。
+他要像一棵树栽在溪水旁，凡他所做的尽都顺利。
+遵守我命令的，我也要爱他，并且要向他显现。
+要孝敬父母，使你得福，在世长寿。
+实在行出来的人，就在他所行的事上必然得福。
+要谨守我的诫命，因为它必将长久的日子、生命的年数与平安加给你。
+你们若甘心听从，必吃地上的美物。
+虚心的人有福了，因为天国是他们的。
+温柔的人有福了，因为他们必承受地土。
+饥渴慕义的人有福了，因为他们必得饱足。
+怜恤人的人有福了，因为他们必蒙怜恤。
+清心的人有福了，因为他们必得见神。
+使人和睦的人有福了，因为他们必称为神的儿子。
+为义受逼迫的人有福了，因为天国是他们的。
+他赏赐那寻求他的人。
+你父在暗中察看，必然报答你。
+无论何人给这小子里的一个喝一杯凉水，他不能不得赏赐。
+凡为我的名撇下房屋或亲人的，必要得着百倍，并且承受永生。
+敬畏耶和华的人，他的后裔在世必强盛。
+教养孩童，使他走当行的道，就是到老他也不偏离。
+你的儿女都要受耶和华的教训，你的儿女必大享平安。
+我要将我的灵浇灌你的后裔，将我的福浇灌你的子孙。
+你儿女围绕你的桌子，好像橄榄栽子。
+神叫孤独的有家。
+我父母离弃我，耶和华必收留我。
+我加给你的灵，传给你的话，必不离你的口，也不离你后裔的口。
+神作孤儿的父，作寡妇的伸冤者。
+义人的儿女是有福的。
+`;
+
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const root=document.documentElement;
+const PAL={dark:{green:'#63c497',blue:'#69a4e6',yellow:'#e2b55c',red:'#e27b70',grey:'#aeb3bd',core:'#ffffff',bg:'#1c1c1e',link:'200,205,215',text:'#f2f2f7',lk:1},
+           light:{green:'#3fa574',blue:'#3d7fd1',yellow:'#cf9a35',red:'#d6604f',grey:'#8e8e93',core:'#636366',bg:'#f2f2f7',link:'60,60,67',text:'#1c1c1e',lk:.5,light:1}};
+let pal=PAL.dark;
+const ICON={chev:'<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',back:'<svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px;stroke-width:2.2"><path d="m15 5-7 7 7 7"/></svg>',
+  book:'<svg class="i" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>',
+  copy:'<svg class="i" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+  list:'<svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  left:'<svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',right:'<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>'};
+
+// ---------- data model ----------
+const nodes=[],links=[],byId={};
+const add=n=>{nodes.push(n);byId[n.id]=n;n.nb=new Set();return n};
+add({id:'core',kind:'core',label:'Promises of God',r:15,cn:'core'});
+for(const k in CATS){add({id:k,kind:'hub',label:CATS[k][0],cat:k,r:9,cn:CATS[k][1]});links.push({source:'core',target:k,t:'core'})}
+const book=ref=>ref.replace(/\s\d+:\d+.*$/,'');
+const chap=ref=>{const m=ref.match(/(\d+):(\d+)/);return +m[1]*1000+ +m[2]};
+for(const line of RAW.split('\n')){
+  const [cat,ref,text,...also]=line.split('|');
+  if(byId[ref])continue;
+  add({id:ref,kind:'p',label:ref,text,cat,also,cn:CATS[cat][1],r:3});
+  links.push({source:cat,target:ref,t:'cat'});
+  for(const a of also)links.push({source:a,target:ref,t:'also'});
+}
+const books={};
+nodes.filter(n=>n.kind==='p').forEach(n=>(books[book(n.id)]??=[]).push(n));
+for(const b in books){const a=books[b].sort((x,y)=>chap(x.id)-chap(y.id));for(let i=1;i<a.length;i++)links.push({source:a[i-1].id,target:a[i].id,t:'book'})}
+for(const l of links){l.source=byId[l.source];l.target=byId[l.target];l.source.nb.add(l.target);l.target.nb.add(l.source)}
+const P=nodes.filter(n=>n.kind==='p');
+for(const n of P)n.r=2.6+Math.min(n.nb.size,7)*.42;
+const CANON='Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalm,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation'.split(',');
+for(const n of P)n.ord=CANON.indexOf(book(n.id))*1e6+chap(n.id);
+const CANONP=[...P].sort((a,b)=>a.ord-b.ord);
+const NBOOKS=Object.keys(books).length,NCATS=Object.keys(CATS).length;
+const ZL=RAW_ZH.trim().split('\n');if(ZL.length!==P.length)console.error('zh lines',ZL.length,P.length);
+const bookL=b=>S.lang==='zh'?(BOOK_ZH[b]||b):b;
+for(const n of nodes){n.enL=n.label;
+  if(n.kind==='p'){n.en=n.text;n.zh=ZL[P.indexOf(n)]||n.text;n.zhL=(BOOK_ZH[book(n.id)]||book(n.id))+' '+n.id.slice(book(n.id).length+1)}
+  else if(n.kind==='hub')n.zhL=CATS_ZH[n.id];else n.zhL='神的应许'}
+const col=n=>pal[n.cn];
+const GROUPS=[['green','Life','New life in Christ'],['blue','Safety','Peace & safety'],['yellow','Supply','Provision & guidance'],['red','Strength','Strength & love'],['grey','Covenant','Covenant & family']].map(([c,s,name])=>{
+  const keys=Object.keys(CATS).filter(k=>CATS[k][1]===c),hs=keys.map(k=>byId[k]);
+  return{c,s,name,keys,P:P.filter(n=>[n.cat,...n.also].some(k=>CATS[k][1]===c)),
+    get node(){return{kind:'group',x:hs.reduce((a,h)=>a+h.x,0)/hs.length,y:hs.reduce((a,h)=>a+h.y,0)/hs.length,z:hs.reduce((a,h)=>a+h.z,0)/hs.length}}}});
+for(const g of GROUPS){g.en=g.name;g.zh=GROUPS_ZH[g.c]}
+const GB=Object.fromEntries(GROUPS.map(g=>[g.c,g]));
+const tcount=k=>P.filter(n=>n.cat===k||n.also.includes(k)).length;
+const TMAX=Math.max(...Object.keys(CATS).map(tcount));
+
+const I18N={
+en:{title:'Promises of God',sub:n=>`7,487 promises · ${n} mapped`,search:'Search promises or verses',cancel:'Cancel',appearance:'Appearance',light:'Light',dark:'Dark',auto:'Auto',anim:'Screen animations',motion:'Map motion',spin:'Auto-rotate map',lang:'Language',
+ back:'Back',next:'Next',done:'Done',ofN:(a,b)=>`${a} of ${b}`,spinOn:'Auto-rotate on',spinOff:'Auto-rotate paused',recentred:'Recentred',copied:'Copied',copiedX:r=>'Copied '+r,copyBlocked:'Copy is blocked here',animOn:'Animations on',animOff:'Animations off',
+ allThemes:'All themes',themesIn5:n=>`${n} themes in 5 groups`,nPromises:n=>`${n} promises`,inG:g=>`in ${g}`,tiles:'Show all as tiles',
+ heroB:'promises God makes to people',heroS:(n,b)=>`of about 8,810 in the Bible · ${n} mapped from ${b} books`,browse:'Browse in Bible order',gMeta:(k,n)=>`${k} themes · ${n}`,
+ note:'Count by Everek R. Storms, a Canadian teacher who read the Bible through 27 times (1956): 8,810 promises in all, 7,487 of them from God to people. Other counts run from about 3,000 to over 30,000, depending on what counts as a promise. Promises here are short paraphrases; open a verse to read it in full.',
+ read:'Read verse',copy:'Copy',earlier:'Earlier',later:'Later',of:'of',themes:'Themes',alsoIn:b=>`Also in ${b}`,overview:'Overview',theme:'Theme',asc:'Genesis → Revelation',desc:'Revelation → Genesis',none:'No promises match. Try another word.',
+ allN:n=>`All ${n} themes`,themesSub:'In 5 colour groups. Tap a group for all its promises, or a theme for just that one.',group:'Group',gSub:(k,n)=>`${k} themes · ${n} promises`,promises:'Promises',bibleOrder:'Bible order',allP:n=>`All ${n} promises`,searchK:'Search',results:n=>`${n} ${n===1?'result':'results'}`,
+ tips:{search:'Search',help:'Help guide',settings:'Settings',zin:'Zoom in',zout:'Zoom out',spin:'Auto-rotate on / off',home:'Recenter',fs:'Full screen',fsx:'Exit full screen',web:'3D web view',arc:'Arc view',clear:'Clear theme',pan:'Hide panel',panx:'Show panel',pdrag:'Drag right to hide panel'},
+ rotHint:'Turn your phone sideways for a wider view',
+ anoteT:'What the lines show',
+ anoteHub:(m,l,t,x)=>`Each line joins two of these ${m} promises, which all speak of <em>${t}</em>: ${l} lines in all. A line’s two ends sit where those verses are in the Bible, so a wide arc joins verses far apart, such as Isaiah and Matthew, and a small one joins verses close together.${x?` The ${x} gold line${x>1?'s are':' is'} cross-reference${x>1?'s':''}: one verse quotes or echoes the other.`:''} The faint lines behind are the other themes. Point at a line to see the two verses it joins, or tap a verse below to see only its lines.`,
+ anoteGroup:'Each line joins two promises that share a theme in this group, drawn in that theme’s colour. Its ends sit where the two verses are in the Bible. Gold lines are cross-references. Point at a line to see the two verses it joins.',
+ anoteP:(t,x)=>`Lines from this promise go to the ${t} other promises that share a theme with it${x?`; the ${x} gold one${x>1?'s are':' is'} a cross-reference`:''}.`,
+ arcTipShare:t=>`Both promise ${t}`,arcTipX:'Cross-reference: one verse quotes or echoes the other',
+ bookTip:(b,c,n,s)=>`${b}<small>${s} · ${c} chapters · ${n} promise${n===1?'':'s'}</small>`,genres:['Law','History','Poetry & wisdom','Major prophets','Minor prophets','Gospels','Early church','Paul’s letters','Other letters','Prophecy'],
+ aTitle:'About the arc view',aLead:'The Bible is laid out left to right, from Genesis to Revelation. Each book takes up space by its number of chapters.',
+ aItems:['Each arc joins two promises that share a theme, in that theme’s colour. Long arcs link promises far apart in the Bible.','Gold arcs are cross-references: verses that quote or echo each other.','Each tick on the line is one promise. Taller ticks have more links.','The bands below are the books, coloured by section: Law, History, Poetry, Prophets, Gospels, letters and more. Hover over one for details.'],
+ aFoot:'Tap an arc or tick to light up that promise’s links. Drag sideways to move; pinch or scroll to zoom. Tap the arc button again to see this card.',aOk:'Got it',
+ fsOn:'Full screen',motOn:'Map motion on',motOff:'Map motion off',vWeb:'3D web',vArc:'Arc view · Genesis → Revelation',xrefs:'Cross-references',arcInfo:'Arc view: the Bible runs left to right, Genesis to Revelation. Each arc joins two promises that share a theme. Gold arcs are cross-references: verses that quote or echo each other, picked for this map. Drag sideways to move, pinch or scroll to zoom.',openD:'Tap for details',book:'Book',
+ tour:[['The map','Each dot is one promise. Drag to turn it all the way around, pinch or scroll to zoom, and tap a dot to read it.'],['Search','Find a promise by word, theme or verse, like “peace” or “Psalm 91”.'],['Two views','Switch between the 3D web and the arc view. In the arc view the Bible runs left to right, Genesis to Revelation; each arc joins two promises that share a theme, and gold arcs are cross-references.'],['Themes','Open this menu to see all 18 themes, sorted into 5 colour groups with promise counts. Pick a group or a single theme and the rest of the map fades away. The × clears it.'],['Zoom','Zoom in and out. Pinch and scroll work too.'],['Auto-rotate','Start or pause the slow spin. Dragging the map also pauses it.'],['Recenter','Fly back out to the whole map.'],['Full screen','Hide every bar and panel and see only the map. Tap a dot to see its promise; tap the button again to come back.'],['Bible order','List every promise from Genesis to Revelation, or flip it to start at Revelation.'],['Details','The promise, its verse link, Copy, and Earlier / Later buttons to step through in Bible order. Drag the panel up for more.'],['Settings','Light, Dark or Auto, screen animations, map motion, auto-rotate, and English or 中文.'],['Help','Open this guide again any time.']]},
+zh:{title:'神的应许',sub:n=>`7,487 条应许 · 收录 ${n} 条`,search:'搜索应许或经文',cancel:'取消',appearance:'外观',light:'浅色',dark:'深色',auto:'自动',anim:'界面动画',motion:'地图动效',spin:'自动旋转',lang:'语言',
+ back:'上一步',next:'下一步',done:'完成',ofN:(a,b)=>`${a} / ${b}`,spinOn:'自动旋转已开启',spinOff:'自动旋转已暂停',recentred:'已回到中心',copied:'已复制',copiedX:r=>'已复制 '+r,copyBlocked:'此处无法复制',animOn:'动画已开启',animOff:'动画已关闭',
+ allThemes:'全部主题',themesIn5:n=>`${n} 个主题 · 5 组`,nPromises:n=>`${n} 条应许`,inG:g=>`属于${g}`,tiles:'以卡片显示全部',
+ heroB:'条神给人的应许',heroS:(n,b)=>`圣经中约有 8,810 条应许 · 本图收录 ${n} 条，出自 ${b} 卷书`,browse:'按圣经顺序浏览',gMeta:(k,n)=>`${k} 个主题 · ${n}`,
+ note:'数据来自加拿大教师 Everek R. Storms（1956 年），他把圣经通读了 27 遍：圣经共有 8,810 条应许，其中 7,487 条是神给人的。其他统计从约 3,000 条到超过 30,000 条不等，取决于怎样界定“应许”。这里的应许为简短意译，打开经文可阅读全文。',
+ read:'阅读经文',copy:'复制',earlier:'上一条',later:'下一条',of:'共',themes:'主题',alsoIn:b=>`${b}中的其他应许`,overview:'总览',theme:'主题',asc:'创世记 → 启示录',desc:'启示录 → 创世记',none:'没有找到相符的应许，请换个词试试。',
+ allN:n=>`全部 ${n} 个主题`,themesSub:'分为 5 个颜色组。点按组可看该组全部应许，点按主题只看这一个主题。',group:'组',gSub:(k,n)=>`${k} 个主题 · ${n} 条应许`,promises:'应许',bibleOrder:'圣经顺序',allP:n=>`全部 ${n} 条应许`,searchK:'搜索',results:n=>`${n} 个结果`,
+ tips:{search:'搜索',help:'帮助指南',settings:'设置',zin:'放大',zout:'缩小',spin:'开启 / 关闭自动旋转',home:'回到中心',fs:'全屏',fsx:'退出全屏',web:'3D 网络图',arc:'弧线图',clear:'清除主题',pan:'隐藏面板',panx:'显示面板',pdrag:'向右拖动以隐藏面板'},
+ rotHint:'把手机横过来，视野更宽',
+ anoteT:'这些线代表什么',
+ anoteHub:(m,l,t,x)=>`每条线连接这里 ${m} 条应许中的两条，它们都与<em>${t}</em>有关，共 ${l} 条线。线的两端落在两节经文在圣经中的位置，所以宽弧连接相距很远的经文（如以赛亚书与马太福音），小弧连接相近的经文。${x?`其中 ${x} 条金色线是交叉引用：一节经文引用或呼应另一节。`:''}背景中的淡线属于其他主题。鼠标指向一条线可看它连接的两节经文，或点下方经文只看它的连线。`,
+ anoteGroup:'每条线连接本组中同一主题的两条应许，颜色即该主题的颜色。线的两端落在两节经文在圣经中的位置。金色线是交叉引用。鼠标指向一条线可看它连接的两节经文。',
+ anoteP:(t,x)=>`从这条应许出发的线，连向与它有共同主题的其他 ${t} 条应许${x?`；其中 ${x} 条金色线是交叉引用`:''}。`,
+ arcTipShare:t=>`两条都与「${t}」有关`,arcTipX:'交叉引用：一节经文引用或呼应另一节',
+ bookTip:(b,c,n,s)=>`${b}<small>${s} · ${c} 章 · ${n} 条应许</small>`,genres:['律法书','历史书','诗歌智慧书','大先知书','小先知书','福音书','教会历史','保罗书信','其他书信','预言书'],
+ aTitle:'弧线图说明',aLead:'圣经从左到右排列，从创世记到启示录。每卷书所占宽度按章数计算。',
+ aItems:['每条弧线连接两条同一主题的应许，颜色即主题颜色。弧线越长，两条应许在圣经中相距越远。','金色弧线是交叉引用：彼此引用或呼应的经文。','线上每条短竖线代表一条应许，越高表示连接越多。','下方的色带是各卷书，按类别着色：律法书、历史书、诗歌智慧书、先知书、福音书、书信等。鼠标悬停可看详情。'],
+ aFoot:'点按弧线或竖线可点亮该应许的所有连接。左右拖动可移动，双指捏合或滚动可缩放。再点一次弧线图按钮可重新查看此说明。',aOk:'知道了',
+ fsOn:'全屏',motOn:'地图动效已开启',motOff:'地图动效已关闭',vWeb:'3D 网络图',vArc:'弧线图 · 创世记 → 启示录',xrefs:'交叉引用',arcInfo:'弧线图：圣经从左到右排列，从创世记到启示录。每条弧线连接两条同一主题的应许。金色弧线是交叉引用，即彼此引用或呼应的经文（为本图挑选）。左右拖动可移动，双指捏合或滚动可缩放。',openD:'点按查看详情',book:'书卷',
+ tour:[['地图','每个点代表一条应许。拖动可 360° 旋转，双指捏合或滚动可缩放，点按一个点即可阅读。'],['搜索','按字词、主题或经文查找应许，例如“平安”或“诗篇 91”。'],['两种视图','在 3D 网络图和弧线图之间切换。弧线图中圣经从左到右排列（创世记到启示录），每条弧线连接两条同一主题的应许，金色弧线是交叉引用。'],['主题','打开此菜单可看到全部 18 个主题，分为 5 个颜色组并显示应许数量。选择一组或一个主题，其余部分会淡出。点 × 清除。'],['缩放','放大或缩小。也可以双指捏合或滚动。'],['自动旋转','开始或暂停缓慢旋转。拖动地图也会暂停。'],['回到中心','飞回整张地图。'],['全屏','隐藏所有栏和面板，只看地图。点按一个点可看到应许；再点此按钮返回。'],['圣经顺序','从创世记到启示录列出每条应许，也可以倒过来从启示录开始。'],['详情','应许内容、经文链接、复制，以及按圣经顺序的“上一条 / 下一条”。向上拖动面板可看更多。'],['设置','浅色、深色或自动，界面动画，地图动效，自动旋转，以及 English 或中文。'],['帮助','随时可以再次打开本指南。']]}};
+let T=I18N.en;
+
+// ---------- 3D layout, computed once ----------
+let RAD=300;
+{
+  const hubs=nodes.filter(n=>n.kind==='hub'),R=190,g=Math.PI*(3-Math.sqrt(5));
+  hubs.forEach((n,i)=>{const y=1-(i+.5)/hubs.length*2,r=Math.sqrt(1-y*y),t=g*i;n.x=Math.cos(t)*r*R;n.y=y*R;n.z=Math.sin(t)*r*R});
+  const core=byId.core;core.x=core.y=core.z=0;
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
+  for(const n of P){const h=byId[n.cat];n.x=h.x*1.25+rnd()*60;n.y=h.y*1.25+rnd()*60;n.z=h.z*1.25+rnd()*60}
+  for(const n of nodes){n.vx=n.vy=n.vz=0}
+  const L=links.map(l=>({a:l.source,b:l.target,len:l.t==='core'?190:l.t==='cat'?60:l.t==='also'?140:110,k:l.t==='core'?.5:l.t==='cat'?.35:l.t==='also'?.02:.015}));
+  const ITER=300;
+  for(let it=0;it<ITER;it++){
+    const al=1-it/ITER;
+    for(let i=0;i<nodes.length;i++){const a=nodes[i];for(let j=i+1;j<nodes.length;j++){const b=nodes[j];
+      const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;let d2=dx*dx+dy*dy+dz*dz;if(d2>90000)continue;if(d2<1)d2=1;
+      const c=(a.kind==='p'&&b.kind==='p'?260:2600)*al/d2/Math.sqrt(d2);
+      a.vx+=dx*c;a.vy+=dy*c;a.vz+=dz*c;b.vx-=dx*c;b.vy-=dy*c;b.vz-=dz*c}}
+    for(const l of L){const {a,b}=l;const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,d=Math.hypot(dx,dy,dz)||1,f=(d-l.len)/d*l.k*al*.5;
+      a.vx+=dx*f;a.vy+=dy*f;a.vz+=dz*f;b.vx-=dx*f;b.vy-=dy*f;b.vz-=dz*f}
+    for(const n of nodes){n.vx-=n.x*.004;n.vy-=n.y*.004;n.vz-=n.z*.004;n.x+=n.vx;n.y+=n.vy;n.z+=n.vz;n.vx*=.55;n.vy*=.55;n.vz*=.55}
+    core.x=core.y=core.z=0;
+  }
+  const ds=nodes.map(n=>Math.hypot(n.x,n.y,n.z)).sort((a,b)=>a-b);RAD=ds[Math.floor(ds.length*.97)];
+}
+
+// ---------- ambient dust (parallax depth) ----------
+const DUST=[];{let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<170;i++){const u=r()*2-1,t=r()*Math.PI*2,q=Math.sqrt(1-u*u),R=RAD*(1.5+r()*1.6);DUST.push({x:Math.cos(t)*q*R,y:u*R,z:Math.sin(t)*q*R,ph:r()*6.3})}}
+// intro bloom: each node flies out from the centre
+{let sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(const n of nodes)n.dl=n.kind==='core'?0:n.kind==='hub'?120+r()*260:380+r()*720}
+let introT0=0;
+const backOut=t=>{const c=1.35;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+const introK=(n,now)=>{if(!introT0)return 1;const t=(now-introT0-n.dl)/1150;return t>=1?1:t<=0?.001:backOut(t)};
+// signal pulses travelling along links
+let sparks=[];const MAXS=34;
+function burst(n){if(!S.motion||!n)return;const now=performance.now();if(vmode==='arc'){arcBurst(n,now);return}
+  for(const l of links){if(l.source!==n&&l.target!==n)continue;sparks.push({l,t0:now+Math.random()*160,dur:520+Math.random()*260,rev:l.target===n,big:1})}}
+
+// ---------- arc view ----------
+const FONTS='-apple-system,BlinkMacSystemFont,system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+const CHN=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+const CHOFF=[];{let c=0;for(const k of CHN){CHOFF.push(c);c+=k}}const TOTC=CHOFF[65]+CHN[65];
+for(const n of P){const bi=CANON.indexOf(book(n.id)),m=n.id.match(/(\d+):(\d+)/);n.ax=CHOFF[bi]+(+m[1]-1)+Math.min(.95,+m[2]/180);n.xr=[]}
+const ncats=n=>[n.cat,...n.also];
+const ARCS=[];
+for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],ca=ncats(a),k=ncats(b).find(x=>ca.includes(x));if(k){const [l,r]=a.ax<b.ax?[a,b]:[b,a];ARCS.push({a:l,b:r,k,x:false})}}
+const XREF=[["Deuteronomy 31:6", "Hebrews 13:5"], ["Joshua 1:9", "Deuteronomy 31:6"], ["Joshua 1:9", "Hebrews 13:5"], ["Genesis 28:15", "Hebrews 13:5"], ["Matthew 28:20", "Genesis 28:15"], ["Jeremiah 31:33", "Hebrews 8:10"], ["Jeremiah 31:34", "Hebrews 8:12"], ["Isaiah 43:25", "Jeremiah 31:34"], ["Isaiah 43:25", "Hebrews 8:12"], ["Micah 7:19", "Psalm 103:12"], ["Isaiah 1:18", "Psalm 103:12"], ["Ezekiel 36:26", "Jeremiah 31:33"], ["Joel 2:28", "Acts 2:38"], ["Isaiah 44:3", "Joel 2:28"], ["Joel 2:28", "Acts 1:8"], ["Genesis 3:15", "Romans 16:20"], ["Genesis 12:2", "Genesis 12:3"], ["Genesis 15:5", "Genesis 17:7"], ["Genesis 8:22", "Genesis 9:11"], ["2 Samuel 7:16", "Isaiah 9:6"], ["Isaiah 7:14", "Isaiah 9:6"], ["Micah 5:2", "Isaiah 9:6"], ["Deuteronomy 18:15", "Acts 3:19"], ["Habakkuk 3:19", "Psalm 18:32"], ["1 Peter 5:7", "Psalm 55:22"], ["Matthew 7:7", "Luke 11:13"], ["Mark 11:24", "Matthew 21:22"], ["John 14:13", "John 15:7"], ["1 John 1:9", "Proverbs 28:13"], ["Joshua 21:45", "1 Kings 8:56"], ["1 Kings 8:56", "2 Corinthians 1:20"], ["Numbers 23:19", "2 Timothy 2:13"], ["Deuteronomy 7:9", "1 Corinthians 1:9"], ["Psalm 23:1", "Philippians 4:19"], ["Genesis 22:14", "Philippians 4:19"], ["Malachi 3:10", "Luke 6:38"], ["Matthew 6:33", "Matthew 6:26"], ["Matthew 11:28", "Hebrews 4:9"], ["Exodus 33:14", "Matthew 11:28"], ["Isaiah 40:29", "Isaiah 40:31"], ["Isaiah 41:10", "Isaiah 43:2"], ["Psalm 23:4", "Isaiah 43:2"], ["Psalm 34:7", "Psalm 91:11"], ["Jeremiah 29:13", "James 4:8"], ["Proverbs 3:6", "Psalm 37:23"], ["Psalm 147:3", "Isaiah 61:3"], ["Isaiah 61:3", "Matthew 5:4"], ["Psalm 34:18", "Psalm 147:3"], ["John 14:2", "Acts 1:11"], ["Acts 1:11", "1 Thessalonians 4:17"], ["Revelation 21:3", "Ezekiel 37:26"], ["Revelation 21:3", "Revelation 21:4"], ["2 Peter 3:13", "Revelation 21:4"], ["Daniel 12:2", "John 5:24"], ["Daniel 12:2", "1 Corinthians 15:52"], ["John 6:40", "1 Corinthians 15:52"], ["Deuteronomy 28:2", "Psalm 1:3"], ["Joshua 1:8", "Psalm 1:3"], ["Ephesians 6:3", "Proverbs 3:2"], ["Exodus 14:14", "Deuteronomy 20:4"], ["Isaiah 54:13", "John 6:40"], ["John 3:16", "Romans 6:23"], ["John 10:28", "Romans 8:39"], ["Isaiah 53:5", "Psalm 103:3"], ["Exodus 15:26", "Jeremiah 30:17"], ["Romans 10:9", "Romans 10:13"], ["Lamentations 3:22", "Psalm 103:17"], ["Jeremiah 31:3", "Romans 8:39"], ["Psalm 91:1", "Psalm 91:4"]];
+const XA=[];
+for(const [p,q] of XREF){const a=byId[p],b=byId[q];if(!a||!b)continue;const [l,r]=a.ax<b.ax?[a,b]:[b,a];const A={a:l,b:r,k:null,x:true};ARCS.push(A);XA.push(A);a.xr.push(b);b.xr.push(a)}
+// Bible sections: [first book index, last book index, dark colour, light colour]
+const GENRE=[[0,4,'#f2a46b','#c4662b'],[5,16,'#d9bd78','#8f7222'],[17,21,'#c49cf0','#7d4fc0'],[22,26,'#f28aa6','#c0466b'],[27,38,'#6fd0c0','#1f8a7a'],[39,42,'#72b6ff','#2a6fc4'],[43,43,'#8ed890','#3a8c3e'],[44,56,'#a6a9ff','#5358d0'],[57,64,'#f0c95e','#9a7a10'],[65,65,'#ff7f7a','#c53a33']];
+const genreOf=i=>GENRE.findIndex(g=>i>=g[0]&&i<=g[1]);
+const bookCol=i=>GENRE[genreOf(i)][pal.light?3:2];
+let hovBook=-1;const BPC=CANON.map(b=>P.filter(n=>book(n.id)===b).length);
+let vmode='web',arcDrawn=false,nopanel=false;const av={v0:0,v1:TOTC},ag={v0:0,v1:TOTC};let aT0=0,aCache=null,aKey='',asparks=[];
+let ctrlL=1e9;
+function arcGeo(){const sm=W<560,m=sm?8:14,L=fr.x0+m,R=Math.min(fr.x1-m,ctrlL-12),by=fr.y1-(sm?54:64),top=fr.y0+(sm?50:48);return{L,R,by,H:Math.max(40,by-top)}}
+const AX=(g,x)=>g.L+(x-av.v0)/(av.v1-av.v0)*(g.R-g.L);
+const ARY=(g,A)=>Math.max(1.5,Math.min(g.H,g.H*(A.b.ax-A.a.ax)/(av.v1-av.v0)));
+function aLit(n,noHover){const f=sel||(noHover?null:hover);
+  if(f&&f.kind==='p')return n===f||ncats(n).some(k=>ncats(f).includes(k))||f.xr.includes(n);
+  if(!f&&!filter&&!query)return true;
+  if(query)return !!n.match;
+  if(f&&f.kind==='hub')return ncats(n).includes(f.id);
+  return lit(n)}
+function arcOn(A,noHover){const f=sel||(noHover?null:hover);
+  if(query)return !!(A.a.match&&A.b.match);
+  if(f){if(f.kind==='p')return A.a===f||A.b===f;if(f.kind==='hub')return A.k===f.id||(A.x&&ncats(A.a).includes(f.id)&&ncats(A.b).includes(f.id));return true}
+  if(filter?.startsWith('g:')){const c=filter.slice(2);return A.k?CATS[A.k][1]===c:(lit(A.a)&&lit(A.b))}
+  if(filter)return A.k===filter||(A.x&&lit(A.a)&&lit(A.b));
+  return true}
+function arcClamp(o){const w=Math.min(TOTC,Math.max(6,o.v1-o.v0));o.v0=Math.max(0,Math.min(TOTC-w,o.v0));o.v1=o.v0+w}
+function arcZoom(k,px){const g=arcGeo(),t=Math.max(0,Math.min(1,(px-g.L)/(g.R-g.L))),w=av.v1-av.v0,c=av.v0+t*w,nw=w*k;av.v0=c-t*nw;av.v1=av.v0+nw;arcClamp(av);Object.assign(ag,av);dirty=true}
+function arcPan(dx){const g=arcGeo(),d=-dx/(g.R-g.L)*(av.v1-av.v0);av.v0+=d;av.v1+=d;arcClamp(av);Object.assign(ag,av);dirty=true}
+function arcBurst(n,now){return;let c=0;
+  for(const A of (n.kind==='p'?ARCS.filter(A=>A.a===n||A.b===n):n.kind==='hub'?ARCS.filter(A=>A.k===n.id):XA)){if(c++>48)break;asparks.push({A,t0:now+Math.random()*260,dur:900+Math.random()*600,rev:A.b===n,big:1})}}
+let arcHitA=null;
+function pickArc(ev){arcHitA=null;const g=arcGeo(),x=ev.clientX,y=ev.clientY;if(x<fr.x0||x>fr.x1||y<fr.y0||y>fr.y1)return null;
+  if(y>g.by-22){let best=null,bd=12;for(const n of P){const d=Math.abs(AX(g,n.ax)-x);if(d<bd){bd=d;best=n}}return best}
+  const any=query||sel||filter;let best=null,bd=7;
+  for(const A of ARCS){if(any&&!arcOn(A,true))continue;const x1=AX(g,A.a.ax),x2=AX(g,A.b.ax);if(x<x1-3||x>x2+3)continue;const rx=(x2-x1)/2;if(rx<1)continue;
+    const ry=ARY(g,A),u=(x-x1-rx)/rx,v=(g.by-y)/ry,d=Math.abs(Math.hypot(u,v)-1)*Math.min(rx,ry);if(d<bd){bd=d;best=A}}
+  arcHitA=best;if(!best)return null;return Math.abs(AX(g,best.a.ax)-x)<Math.abs(AX(g,best.b.ax)-x)?best.a:best.b}
+const pickAny=e=>vmode==='arc'?pickArc(e):pick(e);
+function drawArcs(c,g,now){
+  const f=sel||hover,any=query||f||filter,intro=aT0?now-aT0:1e9,dark=!pal.light,w=av.v1-av.v0;
+  c.save();c.beginPath();c.rect(fr.x0,0,fr.x1-fr.x0,H);c.clip();c.lineCap='round';
+  const base={},hi={},dimP=new Path2D();
+  for(const A of ARCS){const x1=AX(g,A.a.ax),x2=AX(g,A.b.ax);if(x2<fr.x0-2||x1>fr.x1+2)continue;const rx=(x2-x1)/2;if(rx<.4)continue;
+    let e=1;if(intro<4000){const p=Math.max(0,Math.min(1,(intro-A.a.ax/TOTC*700)/1200));if(p<=0)continue;e=1-(1-p)**3}
+    const on=!any||arcOn(A),key=A.x?'x':A.k,P2=on?((any?hi:base)[key]??=new Path2D()):dimP;
+    P2.moveTo(x1,g.by);P2.ellipse(x1+rx,g.by,rx,ARY(g,A),0,Math.PI,Math.PI+Math.PI*e)}
+  c.globalCompositeOperation='source-over';
+  c.globalAlpha=dark?.03:.04;c.strokeStyle=`rgb(${pal.link})`;c.lineWidth=.6;c.stroke(dimP);
+  const fp=f?.kind==='p',gold=dark?'#ffd479':'#b07d12';
+  for(const [set,strong] of [[base,0],[hi,1]]){const ks=Object.keys(set).sort((a,b)=>(a==='x')-(b==='x'));
+    for(const k of ks){const xr=k==='x';c.strokeStyle=xr?gold:pal[CATS[k][1]];
+      c.globalAlpha=xr?(strong?.95:.5):strong?(fp?.85:.45):(dark?.2:.13);c.lineWidth=xr?(strong?1.9:1):strong?(fp?1.4:.9):.75;c.stroke(set[k])}}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  c.strokeStyle=`rgba(${pal.link},.45)`;c.lineWidth=1;c.beginPath();c.moveTo(g.L,g.by+.5);c.lineTo(g.R,g.by+.5);c.stroke();
+  for(let i=0;i<66;i++){const a=AX(g,CHOFF[i]),b=AX(g,CHOFF[i]+CHN[i]);if(b<fr.x0||a>fr.x1)continue;c.fillStyle=i===hovBook?pal.text:bookCol(i);c.globalAlpha=i===hovBook?.9:(i%2?(pal.light?.38:.4):(pal.light?.62:.68));c.fillRect(a,g.by+(W<560?19:22),Math.max(.8,b-a-1),W<560?9:11);c.globalAlpha=1}
+  {const x=AX(g,CHOFF[39]);c.fillStyle=pal.text;c.globalAlpha=.8;c.fillRect(x-1,g.by+17,2,20);c.globalAlpha=1}
+  for(const n of P){const x=AX(g,n.ax);if(x<fr.x0||x>fr.x1)continue;const on=!any||aLit(n);
+    c.globalAlpha=on?.95:.14;c.strokeStyle=col(n);c.lineWidth=n===f?2.6:1.6;c.beginPath();c.moveTo(x,g.by+3);c.lineTo(x,g.by+5+Math.min(n.nb.size,12)*1.25);c.stroke()}
+  c.restore()}
+function renderArc(now){
+  const g=arcGeo(),dark=!pal.light;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle=pal.bg;ctx.fillRect(0,0,W,H);
+  if(aT0&&now-aT0>2600)aT0=0;
+  const f=sel||hover,any=query||f||filter;
+  const key=[ctrlL,hovBook,av.v0.toFixed(3),av.v1.toFixed(3),W,H,dpr,fr.x0|0,fr.x1|0,fr.y0|0,fr.y1|0,f?.id,filter,query,pal.bg,aT0?now:0].join('|');
+  if(key!==aKey||!aCache){aKey=key;aCache??=document.createElement('canvas');if(aCache.width!==cv.width||aCache.height!==cv.height){aCache.width=cv.width;aCache.height=cv.height}
+    const c=aCache.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,aCache.width,aCache.height);c.setTransform(dpr,0,0,dpr,0,0);drawArcs(c,g,now)}
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(aCache,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.save();ctx.beginPath();ctx.rect(fr.x0,0,fr.x1-fr.x0,H);ctx.clip();
+  if(false){let live=0;for(const s of asparks)if(!s.big)live++;
+    for(let t=0;live<22&&t<12;t++){const A=Math.random()<.25?XA[(Math.random()*XA.length)|0]:ARCS[(Math.random()*ARCS.length)|0];if(any&&!arcOn(A))continue;
+      asparks.push({A,t0:now,dur:1600+Math.random()*1900,rev:Math.random()<.5});live++}
+    asparks=asparks.filter(s=>now-s.t0<s.dur);ctx.globalCompositeOperation=dark?'lighter':'source-over';
+    for(const s of asparks){const k=(now-s.t0)/s.dur;if(k<0)continue;const A=s.A,x1=AX(g,A.a.ax),x2=AX(g,A.b.ax),rx=(x2-x1)/2;if(rx<1||x2<fr.x0||x1>fr.x1)continue;
+      const ry=ARY(g,A),cx=x1+rx,e=k<.5?2*k*k:1-(-2*k+2)**2/2,th=s.rev?2*Math.PI-Math.PI*e:Math.PI+Math.PI*e,tl=Math.min(.6,34/Math.max(rx,ry));
+      const c=A.x?(dark?'#ffd479':'#b07d12'):pal[CATS[A.k][1]];ctx.globalAlpha=Math.sin(k*Math.PI)*(s.big?1:.85);ctx.strokeStyle=c;ctx.lineWidth=s.big?2.4:1.8;ctx.lineCap='round';
+      ctx.beginPath();ctx.ellipse(cx,g.by,rx,ry,0,s.rev?th:Math.max(Math.PI,th-tl),s.rev?Math.min(2*Math.PI,th+tl):th);ctx.stroke();
+      ctx.fillStyle=dark?'#fff':c;ctx.beginPath();ctx.arc(cx+rx*Math.cos(th),g.by+ry*Math.sin(th),s.big?2.5:1.9,0,7);ctx.fill()}
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
+  // book labels (largest books first)
+  ctx.textAlign='center';ctx.lineJoin='round';const sm=W<560;ctx.font=`600 ${sm?10.5:12}px ${FONTS}`;ctx.fillStyle=pal.text;
+  const boxes=[],ord=[...Array(66).keys()].sort((a,b)=>CHN[b]-CHN[a]);
+  for(const i of ord){const a=Math.max(fr.x0+2,AX(g,CHOFF[i])),b=Math.min(fr.x1-2,AX(g,CHOFF[i]+CHN[i]));if(b-a<3)continue;
+    const nm=bookL(CANON[i]),cands=[nm,S.lang==='zh'?nm.slice(0,2):nm.replace(/^(\d) /,'$1').slice(0,3),S.lang==='zh'?nm.slice(0,1):''];
+    for(const t of cands){if(!t)continue;const tw=ctx.measureText(t).width,cx=(a+b)/2,bx={l:cx-tw/2-3,r:cx+tw/2+3};if(tw>b-a+24)continue;
+      if(boxes.some(o=>bx.l<o.r&&bx.r>o.l))break;boxes.push(bx);ctx.fillStyle=i===hovBook?pal.text:bookCol(i);ctx.globalAlpha=1;ctx.fillText(t,cx,g.by+(sm?44:52));break}}
+  ctx.globalAlpha=1;
+  // endpoint labels for a selected or hovered promise
+  if(f&&f.kind==='p'){const list=[f,...P.filter(n=>n!==f&&(f.xr.includes(n)||ncats(n).some(k=>ncats(f).includes(k))))];const lb=[];
+    for(const n of list){const x=AX(g,n.ax);if(x<fr.x0||x>fr.x1)continue;const big=n===f,fs=big?12.5:10.5;ctx.font=`${big?700:500} ${fs}px ${FONTS}`;
+      const tw=ctx.measureText(n.label).width,y=g.by-8,bx={l:x-tw/2-3,r:x+tw/2+3,t:y-fs,b:y+2};if(!big&&lb.some(o=>bx.l<o.r&&bx.r>o.l&&bx.t<o.b&&bx.b>o.t))continue;lb.push(bx);
+      ctx.lineWidth=3.5;ctx.strokeStyle=pal.bg;ctx.fillStyle=big?pal.text:(f.xr.includes(n)?(dark?'#ffd479':'#8a5f00'):pal.text);ctx.globalAlpha=big?1:.85;ctx.strokeText(n.label,x,y);ctx.fillText(n.label,x,y)}
+    ctx.globalAlpha=1}
+  if(sel&&sel.kind==='p'){const x=AX(g,sel.ax),t=.35;ctx.strokeStyle=col(sel);ctx.lineWidth=2;ctx.globalAlpha=1-t;ctx.beginPath();ctx.arc(x,g.by+1,4+t*14,0,7);ctx.stroke();ctx.globalAlpha=1}
+  ripples=ripples.filter(p=>now-p.t<500);
+  for(const p of ripples){const k=(now-p.t)/500;ctx.globalAlpha=(1-k)*.7;ctx.strokeStyle=pal.text;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,6+k*26,0,7);ctx.stroke()}
+  ctx.globalAlpha=1;ctx.restore()}
+function setView(v,quiet){if(v!==vmode){vmode=v;S.view=v;save();root.dataset.view=v;if(S.motion&&v==='arc'&&!arcDrawn){aT0=performance.now();arcDrawn=true}if(v==='web'&&S.motion)introT0=performance.now();
+    for(const b of $('vseg').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(!quiet)toast(v==='arc'?T.vArc:T.vWeb);if(view==='overview'&&!quiet){counted=true;show('overview')}else if(view==='promise'||view==='hub')show(view,sel);else if(view==='group')show('group',filter.slice(2));dirty=true;if(v==='arc'&&!quiet)rotHint();else hideRot()}}
+$('vseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;hideTip();if(b.dataset.v==='arc'&&vmode==='arc'){aInfo.classList.contains('on')?hideArcInfo():showArcInfo();return}setView(b.dataset.v);if(vmode==='arc')showArcInfo();else hideArcInfo()};
+
+// ---------- settings ----------
+const KEY='pog-settings-v1';
+let S={mode:'auto',anim:true,motion:true,view:'web',spin:true,panel:true,lang:/^zh/i.test(navigator.language||'')?'zh':'en'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const host=root.getAttribute('data-theme');
+  const dark=S.mode==='auto'?(host?host==='dark':mq.matches):S.mode==='dark';
+  root.dataset.ui=dark?'dark':'light';pal=dark?PAL.dark:PAL.light;
+  const k={light:0,dark:1,auto:2}[S.mode];$('modeSeg').style.setProperty('--k',k);
+  for(const b of $('modeSeg').children)b.setAttribute('aria-pressed',b.dataset.m===S.mode);
+  renderChips();dirty=true;
+}
+function applyLang(){const zh=S.lang==='zh';T=I18N[S.lang]||I18N.en;root.lang=zh?'zh-Hans':'en';
+  for(const n of nodes){n.label=zh?n.zhL:n.enL;if(n.kind==='p')n.text=zh?n.zh:n.en}
+  for(const g of GROUPS)g.name=zh?g.zh:g.en;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
+  $('q').placeholder=T.search;$('sub').textContent=T.sub(P.length);
+  $('langSeg').style.setProperty('--k',zh?1:0);for(const b of $('langSeg').children)b.setAttribute('aria-pressed',b.dataset.l===S.lang);
+  if(typeof updateChips==='function')updateChips();
+  const TM={searchBtn:'search',helpBtn:'help',setBtn:'settings',zin:'zin',zout:'zout',spinBtn:'spin',homeBtn:'home',fsBtn:'fs',pickX:'clear'};for(const id in TM)$(id).setAttribute('aria-label',T.tips[TM[id]]);
+  for(const b of $('vseg').children)b.setAttribute('aria-label',T.tips[b.dataset.v]);dirty=true}
+function applyAnim(){root.classList.toggle('noanim',!S.anim);$('animSw').setAttribute('aria-checked',S.anim)}
+mq.addEventListener('change',applyTheme);
+const themeObs=new MutationObserver(applyTheme);themeObs.observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+// ---------- camera ----------
+const cv=$('cv'),ctx=cv.getContext('2d'),nav=$('nav'),sheet=$('sheet');
+let W=0,H=0,dpr=1,dirty=true,hover=null,sel=null,filter=null,query='',asc=true,view='overview';
+const HOME={yaw:.6,pitch:-.25,dist:RAD*1.15/.44,tx:0,ty:0,tz:0};
+const cam={...HOME},goal={...HOME};
+let anim=false,fr={x0:0,x1:1,y0:0,y1:1},ripples=[],imm=false;
+function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2.5);cv.width=W*dpr;cv.height=H*dpr;
+  root.style.setProperty('--navh',nav.getBoundingClientRect().height+'px');setSheet(sheetState,true);dirty=true}
+const ro=new ResizeObserver(size);ro.observe(document.body);ro.observe(nav);
+const side=()=>matchMedia('(orientation:landscape) and (min-width:640px)').matches;
+function freeRect(){if(imm)return{x0:0,x1:W,y0:0,y1:H};const nb=nav.getBoundingClientRect().bottom;
+  if(side()&&nopanel)return{x0:0,x1:W,y0:nb,y1:H};
+  if(side()){const r=sheet.getBoundingClientRect();return{x0:0,x1:r.left-6,y0:nb,y1:H}}
+  return{x0:0,x1:W,y0:nb,y1:sheet.getBoundingClientRect().top}}
+function basis(){const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);return{cy,sy,cp,sp,right:[cy,0,-sy],up:[-sy*sp,cp,-cy*sp]}}
+const focal=()=>Math.max(160,Math.min(fr.x1-fr.x0,fr.y1-fr.y0))*1.15;
+function project(now){
+  const {cy,sy,cp,sp}=basis(),f=focal(),cx=(fr.x0+fr.x1)/2,cyy=(fr.y0+fr.y1)/2;
+  for(const n of nodes){const k=n.ik=introK(n,now);const x=n.x*k-cam.tx,y=n.y*k-cam.ty,z=n.z*k-cam.tz;
+    const x1=x*cy-z*sy,z1=x*sy+z*cy,y2=y*cp-z1*sp,z2=y*sp+z1*cp,dep=z2+cam.dist;
+    n.dep=dep;n.vis=dep>25;const s=f/Math.max(dep,25);n.s=s;n.sx=cx+x1*s;n.sy=cyy+y2*s;
+    n.fog=Math.max(.14,Math.min(1,1.15-(dep-cam.dist)/(RAD*1.4)))*Math.max(0,Math.min(1,(dep-40)/(cam.dist*.45)));n.vis=n.vis&&n.fog>.02}
+}
+function focus(n){
+  if(vmode==='arc'){if(!n){ag.v0=0;ag.v1=TOTC}else if(n.kind==='p'){const w=av.v1-av.v0;if(n.ax<av.v0+w*.06||n.ax>av.v1-w*.06){ag.v0=n.ax-w/2;ag.v1=ag.v0+w;arcClamp(ag)}}dirty=true}
+  if(!n)Object.assign(goal,{tx:0,ty:0,tz:0,dist:HOME.dist});
+  else{Object.assign(goal,{tx:n.x,ty:n.y,tz:n.z,dist:n.kind==='p'?HOME.dist*.36:n.kind==='hub'?HOME.dist*.52:HOME.dist*.78});setSpin(false)}
+  if(!S.anim)Object.assign(cam,{tx:goal.tx,ty:goal.ty,tz:goal.tz,dist:goal.dist});else anim=true;dirty=true;
+}
+function lit(n){
+  if(query)return n.kind!=='p'||n.match;
+  const f=sel||hover;if(f)return n===f||f.nb.has(n);
+  if(filter?.startsWith('g:')){const c=filter.slice(2);return n.kind==='core'||(n.kind==='hub'?n.cn===c:[n.cat,...n.also].some(k=>CATS[k][1]===c))}
+  if(filter)return n.cat===filter||n.also?.includes(filter)||n.id===filter;
+  return true;
+}
+function render(now){
+  if(!W)return;if(vmode==='arc'){renderArc(now);return}project(now);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=pal.bg;ctx.fillRect(0,0,W,H);
+  {const {cy,sy,cp,sp}=basis(),f=focal(),cx=(fr.x0+fr.x1)/2,cyy=(fr.y0+fr.y1)/2,tw=S.motion?now/900:0;ctx.fillStyle=pal.light?'rgba(60,60,67,1)':'rgba(220,225,240,1)';
+    for(const d of DUST){const x=d.x-cam.tx,y=d.y-cam.ty,z=d.z-cam.tz,x1=x*cy-z*sy,z1=x*sy+z*cy,y2=y*cp-z1*sp,dep=y*sp+z1*cp+cam.dist;if(dep<30)continue;
+      const s=f/dep,a=(pal.light?.14:.3)*(.55+.45*Math.sin(tw+d.ph))*Math.min(1,s*1.4);ctx.globalAlpha=a;{const z=Math.max(.8,Math.min(1.8,s*1.1));ctx.fillRect(cx+x1*s,cyy+y2*s,z,z)}}
+    ctx.globalAlpha=1}
+  const any=query||sel||hover||filter,f=sel||hover;
+  ctx.lineCap='round';
+  fading=false;const DIM=hover||sel?.kind==='p'?.06:.02;
+  const fk=1-Math.exp(-Math.min(200,now-(lastR||now))/90);lastR=now;
+  for(const n of nodes){const t=!any||lit(n)?1:DIM;n.a??=1;if(S.anim){n.a+=(t-n.a)*(fk||.16);if(Math.abs(t-n.a)>.004)fading=true;else n.a=t}else n.a=t}
+  for(const l of links){const a=l.source,b=l.target;if(!a.vis||!b.vis)continue;
+    const on=!any||(lit(a)&&lit(b)&&(!f||a===f||b===f)),fog=(a.fog+b.fog)/2;
+    const base=(on?(l.t==='book'?.13:l.t==='core'?.42:.3)*(f&&on?2.3:1)*Math.min(a.a,b.a):.012*Math.min(a.a,b.a)/DIM)*Math.min(1,a.ik,b.ik);
+    ctx.strokeStyle=`rgba(${pal.link},${Math.min(.9,base*fog*pal.lk)})`;ctx.lineWidth=(l.t==='core'?1.2:.65)*Math.min(1.6,(a.s+b.s)/2.4);
+    ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.lineTo(b.sx,b.sy);ctx.stroke()}
+  const order=nodes.filter(n=>n.vis).sort((a,b)=>b.dep-a.dep);
+  for(const n of order){
+    const on=!any||lit(n),br=S.motion&&n.kind!=='p'?1+.07*Math.sin(now/650+n.dl):1,r=Math.min(n.kind==='p'?11:20,n.r*n.s*.75)*br,c=col(n);
+    ctx.globalAlpha=n.a*n.fog*Math.min(1,n.ik);
+    if(pal.light&&n.kind!=='p'&&n.a>.3){ctx.strokeStyle=c+'40';ctx.lineWidth=Math.max(2,r*.35);ctx.beginPath();ctx.arc(n.sx,n.sy,r*1.55,0,7);ctx.stroke()}
+    else if(n.kind!=='p'&&n.a>.3){const g=ctx.createRadialGradient(n.sx,n.sy,r*.6,n.sx,n.sy,r*2.6);g.addColorStop(0,c+'55');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.sx,n.sy,r*2.6,0,7);ctx.fill()}
+    ctx.fillStyle=c;ctx.beginPath();ctx.arc(n.sx,n.sy,Math.max(1.2,r),0,7);ctx.fill();
+    if(pal.light&&r>2.2){ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=Math.min(2,r*.22);ctx.stroke()}
+  }
+  ctx.globalAlpha=1;
+  if(S.motion){
+    const core=byId.core;if(core.vis&&!any&&!introT0){const t=(now%3400)/3400,r0=Math.min(20,core.r*core.s*.75);ctx.strokeStyle=pal.core;ctx.lineWidth=1.4;
+      for(const o of[0,.5]){const u=(t+o)%1;ctx.globalAlpha=(1-u)*(pal.light?.22:.3);ctx.beginPath();ctx.arc(core.sx,core.sy,r0+u*r0*5,0,7);ctx.stroke()}}
+    let live=0;for(const p of sparks)if(!p.big)live++;
+    for(let tries=0;live<(any?MAXS*.6:MAXS)&&tries<8;tries++){const l=links[(Math.random()*links.length)|0];
+      if(l.t==='book'&&Math.random()<.6)continue;if(any&&!(lit(l.source)&&lit(l.target)))continue;
+      sparks.push({l,t0:now,dur:900+Math.random()*1300,rev:Math.random()<.5});live++}
+    if(pal.light)ctx.globalCompositeOperation='source-over';else ctx.globalCompositeOperation='lighter';
+    sparks=sparks.filter(p=>now-p.t0<p.dur);
+    for(const p of sparks){const k=(now-p.t0)/p.dur;if(k<0)continue;const a=p.rev?p.l.target:p.l.source,b=p.rev?p.l.source:p.l.target;if(!a.vis||!b.vis)continue;
+      const e=k<.5?2*k*k:1-(-2*k+2)**2/2,k2=Math.max(0,e-.16),x=a.sx+(b.sx-a.sx)*e,y=a.sy+(b.sy-a.sy)*e,x2=a.sx+(b.sx-a.sx)*k2,y2=a.sy+(b.sy-a.sy)*k2;
+      const c=col(b),al=Math.sin(k*Math.PI)*Math.min(a.fog,b.fog)*Math.min(a.a,b.a)*(p.big?1:.85)*Math.min(1,a.ik,b.ik),w=(p.big?2.6:1.8)*Math.min(1.5,(a.s+b.s)/2.6);
+      const g=ctx.createLinearGradient(x2,y2,x,y);g.addColorStop(0,c+'00');g.addColorStop(1,c);ctx.globalAlpha=al;ctx.strokeStyle=g;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x,y);ctx.stroke();
+      ctx.fillStyle=pal.light?c:'#fff';ctx.beginPath();ctx.arc(x,y,w*.75,0,7);ctx.fill()}
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
+  if(sel&&sel.vis){const r=sel.r*sel.s*.75,t=S.anim?(now/1000)%1.6/1.6:0;
+    ctx.strokeStyle=col(sel);ctx.lineWidth=2;ctx.beginPath();ctx.arc(sel.sx,sel.sy,r+4,0,7);ctx.stroke();
+    if(S.anim){ctx.globalAlpha=1-t;ctx.beginPath();ctx.arc(sel.sx,sel.sy,r+4+t*16,0,7);ctx.stroke();ctx.globalAlpha=1}}
+  ripples=ripples.filter(p=>now-p.t<500);
+  for(const p of ripples){const k=(now-p.t)/500;ctx.globalAlpha=(1-k)*.7;ctx.strokeStyle=pal.text;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,6+k*26,0,7);ctx.stroke()}
+  ctx.globalAlpha=1;ctx.textAlign='center';ctx.lineJoin='round';
+  const cand=[];
+  for(const n of order){
+    const near=n.kind==='p'&&n.s>3.4&&n.fog>.8;
+    const show=n.kind!=='p'||near||(f&&(n===f||f.nb.has(n)))||(query&&n.match);
+    if(!show||(any&&!lit(n)))continue;cand.push(n)}
+  const pri=n=>n===sel?0:n.kind==='core'?1:n.kind==='hub'?2:3;
+  cand.sort((a,b)=>pri(a)-pri(b)||a.dep-b.dep);
+  const boxes=[],out=[];
+  for(const n of cand){
+    const fs=(n.kind==='core'?15:n.kind==='hub'?12.5:11)*Math.max(.82,Math.min(1.3,n.s/1.7));
+    ctx.font=`${n.kind==='p'?500:600} ${fs}px -apple-system,BlinkMacSystemFont,system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif`;
+    const w=ctx.measureText(n.label).width,y=n.sy-n.r*n.s*.75-6,bx={l:n.sx-w/2-2,r:n.sx+w/2+2,t:y-fs,b:y+3};
+    if(pri(n)===3&&boxes.some(o=>bx.l<o.r&&bx.r>o.l&&bx.t<o.b&&bx.b>o.t))continue;
+    boxes.push(bx);out.push([n,fs,y]);
+  }
+  for(const [n,fs,y] of out.reverse()){
+    ctx.font=`${n.kind==='p'?500:600} ${fs}px -apple-system,BlinkMacSystemFont,system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif`;
+    ctx.globalAlpha=Math.max(.3,n.fog)*(n.kind==='hub'&&!any?.92:1)*Math.max(0,Math.min(1,n.ik*1.2-.2));ctx.lineWidth=3.5;ctx.strokeStyle=pal.bg;ctx.fillStyle=pal.text;
+    ctx.strokeText(n.label,n.sx,y);ctx.fillText(n.label,n.sx,y);
+  }
+  ctx.globalAlpha=1;
+}
+let spinOn=S.spin,fading=false,lastR=0;
+function frame(now){
+  const r=freeRect();for(const k of['x0','x1','y0','y1']){const d=r[k]-fr[k];if(Math.abs(d)>.5){fr[k]+=S.anim?d*.16:d;dirty=true}else fr[k]=r[k]}
+  if(introT0&&now-introT0>2100)introT0=0;
+  if(S.motion&&(vmode!=='arc'||aT0))dirty=true;
+  if(vmode==='arc'){const r=$('ctrls').getBoundingClientRect(),l=r.width&&r.bottom>fr.y1-90?Math.round(r.left):1e9;if(l!==ctrlL){ctrlL=l;dirty=true}}
+  if(spinOn&&!drag&&vmode!=='arc'){cam.yaw+=.0022;dirty=true}
+  if(vmode==='arc'&&(Math.abs(ag.v0-av.v0)>.01||Math.abs(ag.v1-av.v1)>.01)){if(S.anim){av.v0+=(ag.v0-av.v0)*.16;av.v1+=(ag.v1-av.v1)*.16}else Object.assign(av,ag);dirty=true}
+  if(anim){let done=true;for(const k of['tx','ty','tz','dist']){const d=goal[k]-cam[k];if(Math.abs(d)>.3){cam[k]+=d*.11;done=false}else cam[k]=goal[k]}anim=!done;dirty=true}
+  if(ripples.length||(sel&&S.anim&&vmode!=='arc')||fading)dirty=true;
+  if(!side()&&!sheet.classList.contains('drag')&&Math.abs(Math.round(sheetPx(sheetState))-curH)>1)setSheet(sheetState);
+  if(dirty){dirty=false;render(now)}
+  requestAnimationFrame(frame);
+}
+
+// ---------- map gestures ----------
+const pts=new Map();let drag=null,moved=0,pinch=0;
+const zoomBy=(k,px)=>{if(vmode==='arc'){arcZoom(k,px??(fr.x0+fr.x1)/2);return}cam.dist=Math.max(60,Math.min(HOME.dist*2.6,cam.dist*k));goal.dist=cam.dist;anim=false;dirty=true};
+function pick(ev){let best=null;for(const n of nodes){if(!n.vis)continue;const rad=Math.max(n.r*n.s*.75,4)+8;if(Math.hypot(n.sx-ev.clientX,n.sy-ev.clientY)<rad&&(!best||n.dep<best.dep))best=n}return best}
+function panBy(dx,dy){if(vmode==='arc'){arcPan(dx);return}const {right,up}=basis(),s=focal()/cam.dist;['tx','ty','tz'].forEach((k,i)=>{cam[k]-=(right[i]*dx+up[i]*dy)/s;goal[k]=cam[k]});dirty=true}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;closePop();
+  drag={pan:e.shiftKey||e.button===2};if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}anim=false});
+cv.addEventListener('pointermove',e=>{
+  if(!drag){if(e.pointerType==='mouse'){if(bookHover(e))return;const n=pickAny(e);arcTip(e);if(n!==hover){hover=n;cv.style.cursor=n?'pointer':'';dirty=true}}return}
+  const prev=pts.get(e.pointerId);if(!prev)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  const dx=e.clientX-prev[0],dy=e.clientY-prev[1];moved+=Math.abs(dx)+Math.abs(dy);
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomBy(pinch/d,(a[0]+b[0])/2);pinch=d;panBy(dx/2,dy/2);return}
+  if(moved>4&&spinOn&&vmode!=='arc')setSpin(false);
+  if(vmode==='arc')arcPan(dx);else if(drag.pan)panBy(dx,dy);else{cam.yaw+=dx*.006;cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch+dy*.006))}
+  dirty=true});
+const up=e=>{pts.delete(e.pointerId);if(pts.size===0){if(moved<6&&e.type==='pointerup'){
+    if(S.anim)ripples.push({x:e.clientX,y:e.clientY,t:performance.now()});
+    const n=pickAny(e);if(n){go(n)}else if(sel||view!=='overview'){home()}}drag=null;pinch=0}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{if(!drag&&hover){hover=null;dirty=true}});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(vmode==='arc'&&Math.abs(e.deltaX)>Math.abs(e.deltaY))arcPan(-e.deltaX);else zoomBy(Math.exp(e.deltaY*.0012),e.clientX)},{passive:false});
+cv.addEventListener('keydown',e=>{const k=e.key,m={ArrowLeft:[-.08,0],ArrowRight:[.08,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[k];
+  if(m&&vmode==='arc'){if(m[0])arcPan(-m[0]*500);e.preventDefault()}
+  else if(m){cam.yaw+=m[0];cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch+m[1]));dirty=true;e.preventDefault()}
+  else if(k==='+'||k==='=')zoomBy(.85);else if(k==='-')zoomBy(1.18)});
+function setSpin(on,announce){spinOn=on;$('spinBtn').setAttribute('aria-pressed',on);$('spinSw').setAttribute('aria-checked',on);if(announce)toast(on?T.spinOn:T.spinOff)}
+$('spinBtn').onclick=()=>{setSpin(!spinOn,true);S.spin=spinOn;save()};
+$('homeBtn').onclick=()=>{Object.assign(goal,{yaw:HOME.yaw});focus(null);toast(T.recentred);burst(byId.core)};
+$('zin').onclick=()=>zoomBy(.78);$('zout').onclick=()=>zoomBy(1.28);
+
+// ---------- bottom sheet ----------
+let sheetState='peek';
+function peekH(){const el=$('panel').querySelector('[data-peek]');if(!el)return 190;return Math.min(H*.45,el.offsetTop+el.offsetHeight+16)}
+function sheetPx(st){const nb=nav.getBoundingClientRect().height;return st==='full'?H-nb-6:st==='half'?Math.max(peekH(),H*.52):peekH()}
+function setSheet(st,quiet){sheetState=st;if(side()){root.style.setProperty('--sheet','0px');return}
+  const h=Math.round(sheetPx(st));curH=h;sheet.style.height=h+'px';root.style.setProperty('--sheet',h+'px')}
+let curH=0;
+{const g=$('grab'),cyc=()=>setSheet(sheetState==='peek'?'half':sheetState==='half'?'full':'peek');
+  let y0=0,h0=0,ly=0,lt=0,vy=0,mode=null,mouse=false;
+  const begin=y=>{y0=ly=y;lt=performance.now();vy=0;h0=sheet.getBoundingClientRect().height;sheet.classList.add('drag')};
+  const move=y=>{const now=performance.now();vy=(ly-y)/Math.max(1,now-lt);ly=y;lt=now;const h=Math.max(110,Math.min(H-56,h0+y0-y));sheet.style.height=h+'px';root.style.setProperty('--sheet',h+'px')};
+  const end=()=>{sheet.classList.remove('drag');const h=sheet.getBoundingClientRect().height,c=['peek','half','full'].map(k=>[k,sheetPx(k)]);
+    let best=c.reduce((a,b)=>Math.abs(b[1]-h)<Math.abs(a[1]-h)?b:a)[0];const i=['peek','half','full'].indexOf(best);
+    if(vy>.5)best=['peek','half','full'][Math.min(2,c.findIndex(x=>x[1]>h+4)>-1?c.findIndex(x=>x[1]>h+4):2)];
+    else if(vy<-.5){const lo=c.filter(x=>x[1]<h-4);best=lo.length?lo[lo.length-1][0]:'peek'}
+    setSheet(best)};
+  // mouse / pen: drag the handle
+  g.addEventListener('pointerdown',e=>{if(side()||e.pointerType==='touch')return;mouse=true;g.setPointerCapture(e.pointerId);begin(e.clientY)});
+  g.addEventListener('pointermove',e=>{if(mouse)move(e.clientY)});
+  g.addEventListener('pointerup',e=>{if(!mouse)return;mouse=false;if(Math.abs(e.clientY-y0)<5){sheet.classList.remove('drag');cyc()}else end()});
+  // touch: drag anywhere on the sheet, like iOS Maps
+  sheet.addEventListener('touchstart',e=>{if(side()||e.touches.length>1)return;mode=null;y0=e.touches[0].clientY},{passive:true});
+  sheet.addEventListener('touchmove',e=>{if(side()||e.touches.length>1||mode==='scroll')return;const y=e.touches[0].clientY,dy=y-y0;
+    if(mode===null){if(Math.abs(dy)<6)return;
+      const onGrab=g.contains(e.target),top=panel.scrollTop<=0;
+      mode=onGrab||(dy<0&&sheetState!=='full')||(dy>0&&top)?'drag':'scroll';
+      if(mode==='scroll')return;begin(y)}
+    e.preventDefault();move(y)},{passive:false});
+  sheet.addEventListener('touchend',e=>{if(mode==='drag')end();else if(mode===null&&g.contains(e.target)){e.preventDefault();cyc()}mode=null});
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cyc()}});
+}
+
+// ---------- theme dropdown ----------
+const pickB=$('pick'),menu=$('menu');
+const CK='<svg class="i ck" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const d5=()=>`<span class="d5">${GROUPS.map(g=>`<i style="background:${pal[g.c]}"></i>`).join('')}</span>`;
+function renderChips(){updateChips()}
+function updateChips(){let h;
+  if(!filter)h=`${d5()}<span class="pl"><b>${T.allThemes}</b><small>${T.themesIn5(NCATS)}</small></span>`;
+  else if(filter.startsWith('g:')){const g=GB[filter.slice(2)];h=`<i style="background:${pal[g.c]}"></i><span class="pl"><b>${esc(g.name)}</b><small>${T.nPromises(g.P.length)}</small></span>`}
+  else{const g=GB[CATS[filter][1]];h=`<i style="background:${pal[g.c]}"></i><span class="pl"><b>${esc(byId[filter].label)}</b><small>${esc(T.inG(g.name))}</small></span>`}
+  $('pickL').innerHTML=h;nav.classList.toggle('has-f',!!filter);if(menu.classList.contains('on'))renderMenu()}
+function renderMenu(){let i=0;
+  menu.innerHTML=`<button class="mi all" data-clear="1" aria-selected="${!filter}" style="--i:${i++}">${d5()}<span class="nm">${T.allThemes}</span><em>${P.length}</em>${CK}</button>`
+  +GROUPS.map(g=>`<div class="mg"><button class="mi gh2" data-g="${g.c}" aria-selected="${filter==='g:'+g.c}" style="--i:${i++}"><i style="background:${pal[g.c]}"></i><span class="nm">${esc(g.name)}</span><em>${g.P.length}</em>${CK}</button>${g.keys.map(k=>`<button class="mi th" data-k="${k}" aria-selected="${filter===k}" style="--i:${i++}"><i style="background:${pal[g.c]}"></i><span class="nm">${esc(byId[k].label)}</span><em>${tcount(k)}</em>${CK}</button>`).join('')}</div>`).join('')
+  +`<button class="mi grid" id="gridV" style="--i:${i++}"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span class="nm">${T.tiles}</span>${ICON.chev}</button>`}
+function openMenu(on){menu.classList.toggle('on',on);menu.style.left=on&&innerWidth>=900?pickB.getBoundingClientRect().left+'px':'';pickB.setAttribute('aria-expanded',on);
+  if(on){renderMenu();menu.scrollTop=0;const s=menu.querySelector('[aria-selected=true]');if(s&&filter)s.scrollIntoView({block:'center'})}}
+pickB.onclick=e=>{e.stopPropagation();const was=menu.classList.contains('on');closePop();openMenu(!was)};
+$('pickX').onclick=()=>{closePop();home()};
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;openMenu(false);
+  if(b.dataset.clear)home();else if(b.dataset.g)goGroup(b.dataset.g);else if(b.dataset.k)go(byId[b.dataset.k]);
+  else if(b.id==='gridV'){if(query)clearSearch(true);filter=null;updateChips();show('themes');setSheet('full');focus(null)}});
+document.addEventListener('pointerdown',e=>{if(menu.classList.contains('on')&&!menu.contains(e.target)&&!pickB.contains(e.target))openMenu(false)});
+function goGroup(c){filter='g:'+c;updateChips();show('group',c);focus(GB[c].node);GROUPS.find(g=>g.c===c).keys.forEach(k=>burst(byId[k]));updCap()}
+
+// ---------- panel views ----------
+const panel=$('panel');
+const gw=ref=>'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version='+(S.lang==='zh'?'CUVS':'NKJV');
+const inOrder=list=>[...list].sort((a,b)=>asc?a.ord-b.ord:b.ord-a.ord);
+const row=(n,i=0)=>`<button class="row" data-id="${esc(n.id)}" style="--d:${Math.min(i,24)}"><i style="background:${col(n)}"></i><span><b>${esc(n.label)}</b>${n.kind==='p'?`<small>${esc(n.text)}</small>`:''}</span>${ICON.chev}</button>`;
+const seg=()=>`<div class="seg ${asc?'':'r'}" role="group" aria-label="Order"><button data-o="asc" aria-pressed="${asc}">${T.asc}</button><button data-o="desc" aria-pressed="${!asc}">${T.desc}</button></div>`;
+const back=()=>`<button class="backbtn" id="back">${ICON.back}${T.overview}</button>`;
+let counted=false;
+const tile=(k,d=0)=>{const n=byId[k],c=tcount(k);return `<button class="tile" data-id="${k}" style="--gc:${col(n)};--d:${d}"><b>${esc(n.label)}</b><span>${c}</span><i style="width:${c/TMAX*100}%"></i></button>`};
+const groupsHTML=()=>GROUPS.map((g,gi)=>`<div class="gh"><button class="ghb" data-g="${g.c}" style="--d:${gi*5}"><i style="background:${pal[g.c]}"></i><b>${esc(g.name)}</b><em>${T.gMeta(g.keys.length,g.P.length)}</em>${ICON.chev}</button></div><div class="tiles">${g.keys.map((k,i)=>tile(k,gi*5+i+1)).join('')}</div>`).join('');
+function overviewHTML(){
+  return `<div class="hero"><div class="big" id="bigN">7,487</div><div><b>${T.heroB}</b><span>${T.heroS(P.length,NBOOKS)}</span></div></div>
+  <button class="cta" id="orderBtn" data-peek>${ICON.list}<span>${T.browse}</span>${ICON.chev}</button>${vmode==='arc'?`<p class="sub" style="margin:8px 2px 0">${T.arcInfo}</p>`:''}
+  ${groupsHTML()}
+  <p class="note">${T.note}</p>`;
+}
+function promiseHTML(n){
+  const i=CANONP.indexOf(n),a=CANONP[i-1],b=CANONP[i+1],themes=[n.cat,...n.also].map(k=>byId[k]),kin=[...n.nb].filter(x=>x.kind==='p').sort((x,y)=>x.ord-y.ord);
+  const nPr=ARCS.filter(A=>!A.x&&(A.a===n||A.b===n)).length,nX=n.xr.length,pNote=anote(T.anoteP(nPr,nX),col(n));return `${back()}<div class="kicker"><i style="background:${col(n)}"></i>${esc(byId[n.cat].label)}</div><h2>${esc(n.label)}</h2>${pNote}<p class="ptext" data-peek>${esc(n.text)}</p>
+  <div class="acts"><a class="btn" href="${gw(n.id)}" target="_blank" rel="noopener">${ICON.book}${T.read}</a><button class="btn" id="copyBtn">${ICON.copy}${T.copy}</button></div>
+  <div class="stepper"><button ${a?`data-id="${esc(a.id)}"`:'disabled'} aria-label="Earlier promise">${ICON.left}<span>${T.earlier}<b>${a?esc(a.label):'—'}</b></span></button><div class="pos"><span><b>${i+1}</b><br>${T.of} ${CANONP.length}</span></div><button ${b?`data-id="${esc(b.id)}"`:'disabled'} aria-label="Later promise"><span>${T.later}<b>${b?esc(b.label):'—'}</b></span>${ICON.right}</button></div>
+  <h3>${T.themes}</h3><div class="tchips">${themes.map(t=>`<button class="chip" data-id="${t.id}"><i style="background:${col(t)}"></i>${esc(t.label)}</button>`).join('')}</div>
+  ${n.xr.length?`<h3>${T.xrefs}</h3><div class="group xrow">${[...n.xr].sort((a,b)=>a.ord-b.ord).map(row).join('')}</div>`:''}
+  ${kin.length?`<h3>${esc(T.alsoIn(bookL(book(n.id))))}</h3><div class="group">${kin.map(row).join('')}</div>`:''}`;
+}
+const ANI=c=>`<svg viewBox="0 0 20 12" fill="none" stroke="${c}" stroke-width="1.6"><path d="M2 11a8 8 0 0 1 16 0"/><path d="M6 11a4 4 0 0 1 8 0" opacity=".6"/></svg>`;
+function anote(html,c){return vmode==='arc'?`<div class="anote"><b>${ANI(c||pal.text)}${T.anoteT}</b><p>${html}</p></div>`:''}
+function hubNote(n,L){const S2=new Set(L),x=XA.filter(A=>S2.has(A.a)&&S2.has(A.b)).length;return anote(T.anoteHub(L.length,L.length*(L.length-1)/2,esc(n.label),x),col(n))}
+function listHTML(kicker,title,list,dotc,note=''){return `${back()}<div class="kicker">${dotc?`<i style="background:${dotc}"></i>`:''}${kicker}</div><h2 data-peek>${title}</h2>${note}${seg()}<div class="group">${inOrder(list).map(row).join('')||`<div class="row"><span><small>${T.none}</small></span></div>`}</div>`}
+function show(v,n){
+  view=v;
+  if(v==='overview'){sel=null;panel.innerHTML=`<div class="view">${overviewHTML()}</div>`;countUp()}
+  else if(v==='promise'){sel=n;panel.innerHTML=`<div class="view">${promiseHTML(n)}</div>`}
+  else if(v==='hub'){sel=n;const L=P.filter(x=>x.cat===n.id||x.also.includes(n.id));panel.innerHTML=`<div class="view">${listHTML(T.theme,esc(n.label),L,col(n),hubNote(n,L))}</div>`}
+  else if(v==='themes'){sel=null;panel.innerHTML=`<div class="view">${back()}<div class="kicker">${T.themes}</div><h2 data-peek>${T.allN(NCATS)}</h2><p class="sub">${T.themesSub}</p>${groupsHTML()}</div>`}
+  else if(v==='group'){sel=null;const g=GB[n];panel.innerHTML=`<div class="view">${back()}<div class="kicker"><i style="background:${pal[g.c]}"></i>${T.group}</div><h2 data-peek>${esc(g.name)}</h2><p class="sub">${T.gSub(g.keys.length,g.P.length)}</p>${anote(T.anoteGroup,pal[g.c])}<div class="tiles">${g.keys.map((k,i)=>tile(k,i)).join('')}</div><h3>${T.promises}</h3>${seg()}<div class="group">${inOrder(g.P).map(row).join('')}</div></div>`}
+  else if(v==='browse'){sel=null;panel.innerHTML=`<div class="view">${listHTML(T.bibleOrder,T.allP(P.length),P)}</div>`}
+  else if(v==='search'){sel=null;const m=P.filter(x=>x.match);panel.innerHTML=`<div class="view">${listHTML(T.searchK,T.results(m.length),m)}</div>`}
+  panel.scrollTop=0;dirty=true;
+  if(v==='overview')setSheet('peek');else if(sheetState==='peek')setSheet('half');else setSheet(sheetState);
+  requestAnimationFrame(()=>setSheet(sheetState));
+}
+function countUp(){if(counted||!S.anim)return;counted=true;const el=$('bigN'),t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/1100),e=1-(1-k)**3;el.textContent=Math.round(7487*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function go(n){if(n.kind==='p'){show('promise',n)}else if(n.kind==='hub'){filter=n.id;updateChips();show('hub',n)}else{home();return}focus(n);burst(n);updCap()}
+function home(){filter=null;updateChips();if(query){clearSearch()}show('overview');focus(null);updCap()}
+panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='back'){home();return}
+  if(b.id==='orderBtn'){filter=null;updateChips();show('browse');return}
+  if(b.dataset.g){goGroup(b.dataset.g);return}
+  if(b.id==='copyBtn'&&sel){navigator.clipboard?.writeText(`${sel.label} — ${sel.text}`).then(()=>{b.innerHTML=ICON.check+T.copied;toast(T.copiedX(sel.label),true);setTimeout(()=>{if(b.isConnected)b.innerHTML=ICON.copy+T.copy},1600)},()=>toast(T.copyBlocked));return}
+  if(b.dataset.o){const na=b.dataset.o==='asc';if(na!==asc){asc=na;const s=b.parentElement;s.classList.toggle('r',!asc);for(const x of s.children)x.setAttribute('aria-pressed',x.dataset.o===b.dataset.o);
+      const g=s.nextElementSibling,list=[...g.children];if(S.anim){g.style.transition='opacity .15s';g.style.opacity=0;setTimeout(()=>{list.reverse().forEach(c=>g.appendChild(c));g.style.opacity=1},150)}else list.reverse().forEach(c=>g.appendChild(c))}return}
+  const n=byId[b.dataset.id];if(n)go(n)});
+
+// ---------- search ----------
+const q=$('q');
+function runSearch(){query=q.value.trim().toLowerCase();nav.classList.toggle('has-q',!!q.value);
+  for(const n of P)n.match=!!query&&[n.id,n.en,n.zh,n.zhL,CATS[n.cat][0],CATS_ZH[n.cat]].some(x=>x.toLowerCase().includes(query));
+  if(query)show('search');else if(view==='search')show('overview');dirty=true}
+q.addEventListener('input',runSearch);
+q.addEventListener('keydown',e=>{if(e.key==='Escape')clearSearch(true)});
+$('qx').onclick=e=>{e.preventDefault();q.value='';runSearch();q.focus()};
+function clearSearch(close){q.value='';query='';for(const n of P)n.match=false;nav.classList.remove('has-q');if(close)nav.classList.remove('searching');if(view==='search')show('overview');dirty=true}
+$('searchBtn').onclick=()=>{nav.classList.add('searching');setTimeout(()=>q.focus(),30)};
+$('qc').onclick=()=>clearSearch(true);
+
+// ---------- settings popover ----------
+const pop=$('pop');
+function closePop(){pop.classList.remove('on');$('setBtn').setAttribute('aria-expanded','false');openMenu(false)}
+$('setBtn').onclick=e=>{e.stopPropagation();openMenu(false);const on=!pop.classList.contains('on');pop.classList.toggle('on',on);$('setBtn').setAttribute('aria-expanded',on)};
+document.addEventListener('pointerdown',e=>{if(pop.classList.contains('on')&&!pop.contains(e.target)&&!$('setBtn').contains(e.target))closePop()});
+$('langSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===S.lang)return;S.lang=b.dataset.l;save();applyLang();show(view,view==='group'?filter.slice(2):sel);if(view==='overview')counted=true;updCap();if(aInfo.classList.contains('on'))showArcInfo()};
+$('modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();applyTheme();show(view,view==='group'?filter.slice(2):sel);if(view==='overview')counted=true};
+$('animSw').onclick=()=>{S.anim=!S.anim;save();applyAnim();toast(S.anim?T.animOn:T.animOff)};
+$('motSw').onclick=()=>{S.motion=!S.motion;save();$('motSw').setAttribute('aria-checked',S.motion);if(!S.motion){sparks=[];asparks=[];introT0=0;aT0=0}toast(S.motion?T.motOn:T.motOff);dirty=true};
+$('spinSw').onclick=()=>{setSpin(!spinOn);S.spin=spinOn;save()};
+let tt;function toast(msg,ok){const t=$('toast');t.innerHTML=(ok?ICON.check:'')+esc(msg);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1500)}
+
+// ---------- help tour ----------
+const vis=el=>el&&el.getClientRects().length&&el.getBoundingClientRect().width>0;
+const STEPS=[
+ {el:()=>{const w=fr.x1-fr.x0,h=fr.y1-fr.y0,s=Math.min(w,h)*.62;return{left:fr.x0+(w-s)/2,top:fr.y0+(h-s)/2+h*.08,width:s,height:s}}},
+ {el:()=>vis($('searchBtn'))?$('searchBtn'):$('sbox')},
+ {el:()=>$('vseg')},
+ {el:()=>pickB},
+ {el:()=>$('zin'),el2:()=>$('zout')},
+ {el:()=>$('spinBtn')},
+ {el:()=>$('homeBtn')},
+ {el:()=>$('fsBtn')},
+ {el:()=>$('orderBtn')},
+ {el:()=>side()?sheet:$('grab')},
+ {el:()=>$('setBtn')},
+ {el:()=>$('helpBtn')}];
+let ti=0;const tour=$('tour'),tip=$('tip');
+function rectOf(s){const a=s.el(),b=s.el2?.();const r=a.getBoundingClientRect?a.getBoundingClientRect():a;let L=r.left,T=r.top,R=L+r.width,B=T+r.height;
+  if(b){const q=b.getBoundingClientRect();L=Math.min(L,q.left);T=Math.min(T,q.top);R=Math.max(R,q.right);B=Math.max(B,q.bottom)}
+  return{l:L-6,t:T-6,r:R+6,b:B+6}}
+function tourStep(i){
+  ti=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[ti],r=rectOf(s),sp=$('spot');
+  Object.assign(sp.style,{left:r.l+'px',top:r.t+'px',width:r.r-r.l+'px',height:r.b-r.t+'px',borderRadius:(r.b-r.t<60?Math.min(22,(r.b-r.t)/2):18)+'px'});
+  $('tN').textContent=T.ofN(ti+1,STEPS.length);$('tT').textContent=T.tour[ti][0];$('tD').textContent=T.tour[ti][1];
+  $('tDots').innerHTML=STEPS.map((_,k)=>`<i class="${k===ti?'on':''}"></i>`).join('');
+  $('tBack').style.visibility=ti?'visible':'hidden';$('tBack').textContent=T.back;$('tNext').textContent=ti===STEPS.length-1?T.done:T.next;
+  tip.classList.remove('swap');void tip.offsetWidth;tip.classList.add('swap');
+  const tw=tip.offsetWidth,th=tip.offsetHeight,cx=(r.l+r.r)/2,gap=54;
+  let below=(r.t+r.b)/2<H*.5,top=below?r.b+gap:r.t-gap-th;
+  if(top<8||top+th>H-8){below=!below;top=below?r.b+gap:r.t-gap-th}
+  if(top<8||top+th>H-8){top=Math.max(8,Math.min(H-th-8,(r.t+r.b)/2-th/2));below=null}
+  let left=Math.max(12,Math.min(W-tw-12,cx-tw/2));
+  if(below===null)left=cx>W/2?Math.max(12,r.l-tw-gap):Math.min(W-tw-12,r.r+gap);
+  tip.style.top=top+'px';tip.style.left=left+'px';
+  let x1,y1,x2,y2;
+  if(below===null){y1=top+th/2;x1=left<cx?left+tw:left;x2=left<cx?r.l-6:r.r+6;y2=(r.t+r.b)/2}
+  else{x1=Math.max(left+24,Math.min(left+tw-24,cx));y1=below?top:top+th;x2=cx;y2=below?r.b+6:r.t-6}
+  const mx=(x1+x2)/2+(x2>x1?-20:20),my=(y1+y2)/2,ang=Math.atan2(y2-my,x2-mx),h=11;
+  const hx1=x2-h*Math.cos(ang-.45),hy1=y2-h*Math.sin(ang-.45),hx2=x2-h*Math.cos(ang+.45),hy2=y2-h*Math.sin(ang+.45);
+  $('arrow').innerHTML=`<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}"/><path class="head" d="M${hx1} ${hy1} L${x2} ${y2} L${hx2} ${hy2}"/>`;
+}
+function openTour(){closePop();hideArcInfo();if(imm)setImm(false);if(query)clearSearch(true);if(view!=='overview')home();setSheet('peek');tour.classList.add('on');setTimeout(()=>tourStep(0),S.anim?380:0)}
+function closeTour(){tour.classList.remove('on')}
+$('helpBtn').onclick=openTour;$('tX').onclick=closeTour;$('tBack').onclick=()=>tourStep(ti-1);
+$('tNext').onclick=()=>ti===STEPS.length-1?closeTour():tourStep(ti+1);
+tour.addEventListener('click',e=>{if(e.target===tour)ti===STEPS.length-1?closeTour():tourStep(ti+1)});
+addEventListener('keydown',e=>{if(!tour.classList.contains('on')){if(e.key==='Escape')closePop();return}
+  if(e.key==='Escape')closeTour();else if(e.key==='ArrowRight')tourStep(ti+1);else if(e.key==='ArrowLeft')tourStep(ti-1)});
+addEventListener('resize',()=>{if(tour.classList.contains('on'))setTimeout(()=>tourStep(ti),60)});
+
+// ---------- tooltips ----------
+const htip=$('htip');let tipT=0,tipSrc=null;
+const TIPMAP={phandle:'pdrag',panBtn:'pan',searchBtn:'search',helpBtn:'help',setBtn:'settings',zin:'zin',zout:'zout',spinBtn:'spin',homeBtn:'home',fsBtn:'fs',pickX:'clear'};
+for(const id in TIPMAP)$(id).dataset.tip=TIPMAP[id];
+for(const b of $('vseg').children)b.dataset.tip=b.dataset.v;
+function tipText(b){const k=b.id==='fsBtn'&&imm?'fsx':(b.id==='panBtn'||b.id==='phandle')&&nopanel?'panx':b.dataset.tip;return esc(T.tips[k]||'')}
+function placeTip(x0,y0,x1,y1,pref){const tw=htip.offsetWidth,th=htip.offsetHeight;let x,y;
+  if(pref==='left'){x=x0-tw-8;y=(y0+y1)/2-th/2}else if(pref==='below'){x=(x0+x1)/2-tw/2;y=y1+8}else{x=(x0+x1)/2-tw/2;y=y0-th-8}
+  x=Math.max(6,Math.min(W-tw-6,x));y=Math.max(6,Math.min(H-th-6,y));htip.style.transform='';htip.style.left=x+'px';htip.style.top=y+'px'}
+function showTip(b){if(!b.isConnected)return;htip.innerHTML=tipText(b);tipSrc=b;const r=b.getBoundingClientRect();
+  placeTip(r.left,r.top,r.right,r.bottom,r.top<120?'below':r.left>W*.6?'left':'above');htip.classList.add('on')}
+function hideTip(){clearTimeout(tipT);htip.classList.remove('on');tipSrc=null}
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('[data-tip]');if(!b||b===tipSrc)return;clearTimeout(tipT);tipT=setTimeout(()=>showTip(b),htip.classList.contains('on')?0:350)});
+document.addEventListener('pointerout',e=>{const b=e.target.closest?.('[data-tip]');if(b&&!b.contains(e.relatedTarget))hideTip()});
+document.addEventListener('pointerdown',hideTip,true);
+function bookHover(e){if(vmode!=='arc'||e.pointerType!=='mouse')return false;const g=arcGeo(),x=e.clientX,y=e.clientY;
+  if(y<g.by+14||y>g.by+60||x<fr.x0||x>fr.x1){if(hovBook>=0){hovBook=-1;dirty=true;if(tipSrc==='book')hideTip()}return false}
+  const ax=av.v0+(x-g.L)/(g.R-g.L)*(av.v1-av.v0);let i=CHOFF.findIndex((o,k)=>ax>=o&&ax<o+CHN[k]);if(i<0)i=ax<0?0:65;
+  if(i!==hovBook){hovBook=i;dirty=true}
+  htip.innerHTML=T.bookTip(`<span style="color:${bookCol(i)}">${esc(bookL(CANON[i]))}</span>`,CHN[i],BPC[i],T.genres[genreOf(i)]);tipSrc='book';placeTip(x,y-4,x,y-4,'above');htip.classList.add('on');
+  if(hover){hover=null;dirty=true}cv.style.cursor='default';return true}
+cv.addEventListener('pointerleave',()=>{if(hovBook>=0){hovBook=-1;dirty=true}if(tipSrc==='book'||tipSrc==='arc')hideTip()});
+function arcTip(e){const A=vmode==='arc'?arcHitA:null;if(!A){if(tipSrc==='arc')hideTip();return}
+  let k=A.k;if(sel&&sel.kind==='hub'&&ncats(A.a).includes(sel.id)&&ncats(A.b).includes(sel.id))k=sel.id;
+  const c=A.x?(pal.light?'#a8860c':'#f0c95e'):col(byId[k]);
+  htip.innerHTML=`<span style="color:${c}">${esc(A.a.label)} ↔ ${esc(A.b.label)}</span><small>${A.x?T.arcTipX:T.arcTipShare(esc(byId[k].label))}</small>`;
+  tipSrc='arc';placeTip(e.clientX,e.clientY-10,e.clientX,e.clientY-10,'above');htip.classList.add('on')}
+
+// ---------- arc view explainer ----------
+const aInfo=$('aInfo');
+function showArcInfo(){const gold=pal.light?'#b07d12':'#ffd479',ln=`<path d="M2 21.5h38" stroke="currentColor" opacity=".35"/>`;
+  const icons=[`<svg viewBox="0 0 42 24"><path d="M4 21a15 15 0 0 1 30 0" stroke="${pal.green}"/><path d="M10 21a12 12 0 0 1 24 0" stroke="${pal.blue}"/><path d="M17 21a8 8 0 0 1 16 0" stroke="${pal.red}"/><path d="M6 21a6 6 0 0 1 12 0" stroke="${pal.yellow}"/>${ln}</svg>`,
+    `<svg viewBox="0 0 42 24"><path d="M5 21a16 16 0 0 1 32 0" stroke="${gold}" stroke-width="2.4"/>${ln}</svg>`,
+    `<svg viewBox="0 0 42 24">${ln}${[[6,5,'green'],[12,9,'blue'],[17,4,'yellow'],[23,11,'red'],[29,6,'blue'],[35,8,'grey']].map(([x,h,c])=>`<path d="M${x} 13v${h}" stroke="${pal[c]}" stroke-width="2.2"/>`).join('')}</svg>`,
+    `<svg viewBox="0 0 42 24"><rect x="1" y="9" width="12" height="7" rx="1" fill="${bookCol(0)}" stroke="none"/><rect x="14" y="9" width="8" height="7" rx="1" fill="${bookCol(17)}" stroke="none"/><rect x="23" y="9" width="9" height="7" rx="1" fill="${bookCol(39)}" stroke="none"/><rect x="33" y="9" width="8" height="7" rx="1" fill="${bookCol(44)}" stroke="none"/></svg>`];
+  aInfo.innerHTML=`<div class="aiH"><b>${T.aTitle}</b><button id="aiX" aria-label="${T.aOk}">${'<svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>'}</button></div><p>${T.aLead}</p><ul>${T.aItems.map((t,i)=>`<li style="--i:${i}">${icons[i]}<span>${t}</span></li>`).join('')}</ul><p>${T.aFoot}</p><button class="aiOk" id="aiOk">${T.aOk}</button>`;
+  aInfo.classList.add('on');$('aiX').onclick=$('aiOk').onclick=hideArcInfo}
+function hideArcInfo(){aInfo.classList.remove('on')}
+
+// ---------- full screen ----------
+const cap=$('cap');let native=false;
+function updCap(){if(!(imm||(nopanel&&side()))||!sel){cap.classList.remove('on');return}
+  const n=sel,c=col(n);cap.innerHTML=`<b><i style="background:${c}"></i>${esc(n.label)}</b>${n.kind==='p'?`<span>${esc(n.text)}</span>`:`<span>${T.nPromises(tcount(n.id))}</span>`}<small>${T.openD}</small>`;cap.classList.add('on')}
+function setImm(on){if(on===imm)return;imm=on;root.classList.toggle('imm',on);$('fsBtn').setAttribute('aria-pressed',on);closePop();
+  if(on){const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(rq&&!document.fullscreenElement){try{const p=rq.call(d);native=true;p?.catch?.(()=>{native=false})}catch(e){native=false}}toast(T.fsOn)}
+  else if(native&&(document.fullscreenElement||document.webkitFullscreenElement)){native=false;(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+  updCap();dirty=true}
+$('fsBtn').onclick=()=>setImm(!imm);
+cap.onclick=()=>imm?setImm(false):setPanel(true);
+function setPanel(on,quiet){nopanel=!on;S.panel=on;save();root.classList.toggle('nopanel',nopanel);const b=$('panBtn');b.setAttribute('aria-pressed',nopanel);b.setAttribute('aria-label',T.tips[nopanel?'panx':'pan']);$('phandle').setAttribute('aria-label',T.tips[nopanel?'panx':'pdrag']);if(tipSrc===b)showTip(b);updCap();dirty=true}
+$('panBtn').onclick=()=>setPanel(nopanel);
+// slide the side panel right to hide it (handle: any pointer; panel body: touch)
+(()=>{const ph=$('phandle');let st=null;
+  const begin=(e,fromSheet)=>{if(!side()||imm)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,t:performance.now(),dx:0,live:!fromSheet,fromSheet,open:!nopanel,moved:false}};
+  ph.addEventListener('pointerdown',e=>{begin(e,false);if(st){ph.setPointerCapture(e.pointerId);ph.classList.add('drag');hideTip();e.preventDefault()}});
+  sheet.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||nopanel)return;begin(e,true)});
+  const move=e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(!st.live){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){st=null;return}if(dx>12&&dx>Math.abs(dy)*1.4){st.live=true;st.x=e.clientX-1}else return}
+    st.moved=st.moved||Math.abs(dx)>4;st.dx=dx;
+    if(st.open){const d=Math.max(0,e.clientX-st.x);sheet.classList.add('dragging');sheet.style.transform=`translateX(${d}px)`;sheet.style.opacity=Math.max(.35,1-d/sheet.offsetWidth);ph.style.right=`calc(var(--pw) + 8px - ${d}px)`}};
+  const end=e=>{if(!st||e.pointerId!==st.id)return;const s0=st;st=null;ph.classList.remove('drag');
+    const v=s0.dx/Math.max(1,performance.now()-s0.t);
+    sheet.classList.remove('dragging');sheet.style.transform='';sheet.style.opacity='';ph.style.right='';
+    if(!s0.live)return;
+    if(s0.open){if(s0.dx>90||(s0.dx>30&&v>.5))setPanel(false)}
+    else if(!s0.moved||s0.dx<-30)setPanel(true)};
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  ph.addEventListener('click',e=>{if(!side())return;e.preventDefault()});
+  ph.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPanel(nopanel)}});
+})();
+addEventListener('resize',()=>updCap());
+// rotate hint
+const rot=$('rot');let rotT;
+function hideRot(){clearTimeout(rotT);rot.classList.remove('on')}
+function rotHint(){if(!matchMedia('(orientation:portrait) and (max-width:600px)').matches)return;let n=+(localStorage.getItem('pog-rot')||0);if(n>=4)return;localStorage.setItem('pog-rot',n+1);
+  rot.querySelector('span').textContent=T.rotHint;clearTimeout(rotT);setTimeout(()=>{rot.classList.add('on');rotT=setTimeout(hideRot,7000)},600)}
+rot.onclick=hideRot;matchMedia('(orientation:landscape)').addEventListener('change',e=>{if(e.matches)hideRot()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&native){native=false;setImm(false)}});
+addEventListener('keydown',e=>{if(e.target.closest?.('input'))return;if(e.key==='f'||e.key==='F')setImm(!imm);else if(e.key==='Escape'&&imm)setImm(false)});
+
+// ---------- export + restore ----------
+addEventListener('claude:export',e=>e.detail.setRows('#panel',CANONP.map(n=>({Reference:n.id,Promise:n.en,Theme:CATS[n.cat][0],Also:n.also.map(k=>CATS[k][0]).join(', '),'中文':(BOOK_ZH[book(n.id)]||'')+' '+n.id.slice(book(n.id).length+1)+' '+n.zh,Link:gw(n.id)}))));
+applyAnim();applyLang();applyTheme();setSpin(S.spin);$('motSw').setAttribute('aria-checked',S.motion);
+const hot=self.claude?.hot;
+hot?.snapshot(()=>({sel:sel?.id||null,q:q.value,view,asc}));
+const start=d=>{if(S.panel===false)setPanel(false,true);size();if(S.view==='arc')setView('arc',true);asc=d?.asc??true;
+  if(d?.q){nav.classList.add('searching');q.value=d.q;runSearch()}
+  else if(d?.view==='browse')show('browse');
+  else if(d?.sel&&byId[d.sel]){go(byId[d.sel])}
+  else show('overview');
+  if(S.motion&&!d?.sel){if(vmode==='arc'){aT0=performance.now()+150;arcDrawn=true}else introT0=performance.now()+150}
+  requestAnimationFrame(frame)};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
