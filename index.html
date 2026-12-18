@@ -257,9 +257,17 @@ canvas:active{cursor:grabbing}
 }
 
 .vseg{display:flex;flex:none;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
-.vseg button{width:34px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);transition:background .25s,color .25s,box-shadow .25s,transform .15s var(--ease)}
+.vseg button{height:30px;padding:0 10px 0 8px;border-radius:8px;display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;white-space:nowrap;color:var(--ink2);transition:background .25s,color .25s,box-shadow .25s,transform .15s var(--ease)}
 .vseg button[aria-pressed=true]{background:var(--card);color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.vseg svg.i{width:19px;height:19px}
+.vseg svg.i{width:18px;height:18px;flex:none}
+@media (max-width:380px){.vseg button{padding:0 8px 0 6px;font-size:12.5px;gap:3px}.vseg svg.i{width:16px;height:16px}}
+/* on-map explainer bar */
+#annBar{position:fixed;z-index:17;left:50%;transform:translate(-50%,8px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:6px;padding:5px 5px 5px 14px;border-radius:20px;font-size:13px;box-shadow:var(--shadow);border:.5px solid var(--sep);transition:opacity .3s,transform .4s var(--ease);white-space:nowrap}
+#annBar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#annBar span{color:var(--ink2)}
+#annBar button{height:28px;padding:0 12px;border-radius:14px;font-weight:600;font-size:13px}
+#annMore{color:var(--blue)}
+#annOk{background:var(--blue);color:#fff}
 @media (orientation:landscape) and (max-height:500px){.vseg button{height:28px}}
 :root[data-view=arc] #spinBtn{display:none}
 :root[data-view=arc] #ctrls{top:calc(var(--navh,90px) + 8px);bottom:auto;flex-direction:row;border-radius:12px}
@@ -402,7 +410,7 @@ h2{margin:0 0 3px;font-size:21px;font-weight:700;letter-spacing:-.4px;line-heigh
     <button class="ib" id="helpBtn" aria-label="Help guide"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8"/><path d="M12 17.2v.1"/></svg></button>
     <button class="ib" id="setBtn" aria-label="Settings" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
-  <div class="prow"><button id="pick" aria-haspopup="true" aria-expanded="false" aria-label="Choose a theme"><span id="pickL"></span><svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="pickX" aria-label="Clear theme"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button><div class="vseg" id="vseg" role="group" aria-label="View"><button data-v="web" aria-label="3D web" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.2"/><circle cx="5.5" cy="17.5" r="2.2"/><circle cx="18.5" cy="17.5" r="2.2"/><path d="M11 8 6.7 15.5M13 8l4.3 7.5M7.7 17.5h8.6"/></svg></button><button data-v="arc" aria-label="Arc view" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0M10.2 18a1.8 1.8 0 0 1 3.6 0M2.5 20.5h19"/></svg></button></div></div>
+  <div class="prow"><button id="pick" aria-haspopup="true" aria-expanded="false" aria-label="Choose a theme"><span id="pickL"></span><svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="pickX" aria-label="Clear theme"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button><div class="vseg" id="vseg" role="group" aria-label="View"><button data-v="web" aria-label="3D web" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.2"/><circle cx="5.5" cy="17.5" r="2.2"/><circle cx="18.5" cy="17.5" r="2.2"/><path d="M11 8 6.7 15.5M13 8l4.3 7.5M7.7 17.5h8.6"/></svg><span data-t="vbWeb">3D web</span></button><button data-v="arc" aria-label="Arc view" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0M10.2 18a1.8 1.8 0 0 1 3.6 0M2.5 20.5h19"/></svg><span data-t="vbArc">Arcs</span></button></div></div>
 </header>
 
 <div id="ctrls" class="glass" role="toolbar" aria-label="Map controls">
@@ -413,6 +421,7 @@ h2{margin:0 0 3px;font-size:21px;font-weight:700;letter-spacing:-.4px;line-heigh
   <button id="fsBtn" aria-label="Full screen" aria-pressed="false"><svg class="i o" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i x" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 </div>
 <button id="cap" class="glass" aria-live="polite"></button>
+<div id="annBar" class="glass" role="status"><span></span><button id="annMore"></button><button id="annOk"></button></div>
 <button id="phandle" aria-label="Drag right to hide panel"><i></i></button>
 <button id="rot" class="glass" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><span></span></button>
 
@@ -1053,6 +1062,11 @@ en:{title:'Promises of God',sub:n=>`7,487 promises · ${n} mapped`,search:'Searc
  allN:n=>`All ${n} themes`,themesSub:'In 5 colour groups. Tap a group for all its promises, or a theme for just that one.',group:'Group',gSub:(k,n)=>`${k} themes · ${n} promises`,promises:'Promises',bibleOrder:'Bible order',allP:n=>`All ${n} promises`,searchK:'Search',results:n=>`${n} ${n===1?'result':'results'}`,
  tips:{search:'Search',help:'Help guide',settings:'Settings',zin:'Zoom in',zout:'Zoom out',spin:'Auto-rotate on / off',home:'Recenter',fs:'Full screen',fsx:'Exit full screen',web:'3D web view',arc:'Arc view',clear:'Clear theme',pan:'Hide panel',panx:'Show panel',pdrag:'Drag right to hide panel'},
  rotHint:'Turn your phone sideways for a wider view',
+ vbWeb:'3D web',vbArc:'Arcs',
+ annBar:'What you’re looking at',annMore:'More',annOk:'Got it',
+ annA:[['Gold arc = cross-reference','One verse quotes or echoes the other'],['Coloured arc = same theme','Joins two promises on one theme; colour shows the theme'],['Tick = one promise','Taller ticks have more links'],['Bands = books of the Bible','Genesis on the left, Revelation on the right']],
+ annW:[['Centre: all God’s promises','Everything branches out from here'],['Big dot = a theme',n=>`${n}: 18 themes in 5 colour groups`],['Small dot = one verse',n=>`${n}: tap any dot to read it`],['Line = belongs to a theme','Each verse links to the themes it speaks to']],
+ nodeTip:{core:'All God’s promises · 18 themes',hub:n=>`Theme · ${n} promises`,p:'Promise · tap to read'},
  anoteT:'What the lines show',
  anoteHub:(m,l,t,x)=>`Each line joins two of these ${m} promises, which all speak of <em>${t}</em>: ${l} lines in all. A line’s two ends sit where those verses are in the Bible, so a wide arc joins verses far apart, such as Isaiah and Matthew, and a small one joins verses close together.${x?` The ${x} gold line${x>1?'s are':' is'} cross-reference${x>1?'s':''}: one verse quotes or echoes the other.`:''} The faint lines behind are the other themes. Point at a line to see the two verses it joins, or tap a verse below to see only its lines.`,
  anoteGroup:'Each line joins two promises that share a theme in this group, drawn in that theme’s colour. Its ends sit where the two verses are in the Bible. Gold lines are cross-references. Point at a line to see the two verses it joins.',
@@ -1073,6 +1087,11 @@ zh:{title:'神的应许',sub:n=>`7,487 条应许 · 收录 ${n} 条`,search:'搜
  allN:n=>`全部 ${n} 个主题`,themesSub:'分为 5 个颜色组。点按组可看该组全部应许，点按主题只看这一个主题。',group:'组',gSub:(k,n)=>`${k} 个主题 · ${n} 条应许`,promises:'应许',bibleOrder:'圣经顺序',allP:n=>`全部 ${n} 条应许`,searchK:'搜索',results:n=>`${n} 个结果`,
  tips:{search:'搜索',help:'帮助指南',settings:'设置',zin:'放大',zout:'缩小',spin:'开启 / 关闭自动旋转',home:'回到中心',fs:'全屏',fsx:'退出全屏',web:'3D 网络图',arc:'弧线图',clear:'清除主题',pan:'隐藏面板',panx:'显示面板',pdrag:'向右拖动以隐藏面板'},
  rotHint:'把手机横过来，视野更宽',
+ vbWeb:'3D 网络',vbArc:'弧线',
+ annBar:'图中各部分的含义',annMore:'详情',annOk:'知道了',
+ annA:[['金色弧线 = 交叉引用','一节经文引用或呼应另一节'],['彩色弧线 = 同一主题','连接同一主题的两条应许，颜色即主题'],['竖线 = 一条应许','越高表示连接越多'],['色带 = 圣经各卷','左边是创世记，右边是启示录']],
+ annW:[['中心：神的全部应许','一切由此展开'],['大圆点 = 主题',n=>`${n}：18 个主题，分 5 个颜色组`],['小圆点 = 一节经文',n=>`${n}：点任一圆点即可阅读`],['线 = 属于某个主题','每节经文连向它所讲的主题']],
+ nodeTip:{core:'神的全部应许 · 18 个主题',hub:n=>`主题 · ${n} 条应许`,p:'应许 · 点击阅读'},
  anoteT:'这些线代表什么',
  anoteHub:(m,l,t,x)=>`每条线连接这里 ${m} 条应许中的两条，它们都与<em>${t}</em>有关，共 ${l} 条线。线的两端落在两节经文在圣经中的位置，所以宽弧连接相距很远的经文（如以赛亚书与马太福音），小弧连接相近的经文。${x?`其中 ${x} 条金色线是交叉引用：一节经文引用或呼应另一节。`:''}背景中的淡线属于其他主题。鼠标指向一条线可看它连接的两节经文，或点下方经文只看它的连线。`,
  anoteGroup:'每条线连接本组中同一主题的两条应许，颜色即该主题的颜色。线的两端落在两节经文在圣经中的位置。金色线是交叉引用。鼠标指向一条线可看它连接的两节经文。',
@@ -1230,7 +1249,7 @@ function renderArc(now){
   ctx.globalAlpha=1;ctx.restore()}
 function setView(v,quiet){if(v!==vmode){vmode=v;S.view=v;save();root.dataset.view=v;if(S.motion&&v==='arc'&&!arcDrawn){aT0=performance.now();arcDrawn=true}if(v==='web'&&S.motion)introT0=performance.now();
     for(const b of $('vseg').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(!quiet)toast(v==='arc'?T.vArc:T.vWeb);if(view==='overview'&&!quiet){counted=true;show('overview')}else if(view==='promise'||view==='hub')show(view,sel);else if(view==='group')show('group',filter.slice(2));dirty=true;if(v==='arc'&&!quiet)rotHint();else hideRot()}}
-$('vseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;hideTip();if(b.dataset.v==='arc'&&vmode==='arc'){aInfo.classList.contains('on')?hideArcInfo():showArcInfo();return}setView(b.dataset.v);if(vmode==='arc')showArcInfo();else hideArcInfo()};
+$('vseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;hideTip();hideArcInfo();if(b.dataset.v===vmode){ann&&!ann.out?endAnn():showAnn();return}setView(b.dataset.v);showAnn()};
 
 // ---------- settings ----------
 const KEY='pog-settings-v1';
@@ -1295,7 +1314,8 @@ function lit(n){
   if(filter)return n.cat===filter||n.also?.includes(filter)||n.id===filter;
   return true;
 }
-function render(now){
+function render(now){render0(now);drawAnn(now)}
+function render0(now){
   if(!W)return;if(vmode==='arc'){renderArc(now);return}project(now);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=pal.bg;ctx.fillRect(0,0,W,H);
   {const {cy,sy,cp,sp}=basis(),f=focal(),cx=(fr.x0+fr.x1)/2,cyy=(fr.y0+fr.y1)/2,tw=S.motion?now/900:0;ctx.fillStyle=pal.light?'rgba(60,60,67,1)':'rgba(220,225,240,1)';
@@ -1371,7 +1391,7 @@ function frame(now){
   if(introT0&&now-introT0>2100)introT0=0;
   if(S.motion&&(vmode!=='arc'||aT0))dirty=true;
   if(vmode==='arc'){const r=$('ctrls').getBoundingClientRect(),l=r.width&&r.bottom>fr.y1-90?Math.round(r.left):1e9;if(l!==ctrlL){ctrlL=l;dirty=true}}
-  if(spinOn&&!drag&&vmode!=='arc'){cam.yaw+=.0022;dirty=true}
+  if(ann&&!ann.out)dirty=true;if(spinOn&&!drag&&vmode!=='arc'&&!(ann&&!ann.out)){cam.yaw+=.0022;dirty=true}
   if(vmode==='arc'&&(Math.abs(ag.v0-av.v0)>.01||Math.abs(ag.v1-av.v1)>.01)){if(S.anim){av.v0+=(ag.v0-av.v0)*.16;av.v1+=(ag.v1-av.v1)*.16}else Object.assign(av,ag);dirty=true}
   if(anim){let done=true;for(const k of['tx','ty','tz','dist']){const d=goal[k]-cam[k];if(Math.abs(d)>.3){cam[k]+=d*.11;done=false}else cam[k]=goal[k]}anim=!done;dirty=true}
   if(ripples.length||(sel&&S.anim&&vmode!=='arc')||fading)dirty=true;
@@ -1386,10 +1406,10 @@ const zoomBy=(k,px)=>{if(vmode==='arc'){arcZoom(k,px??(fr.x0+fr.x1)/2);return}ca
 function pick(ev){let best=null;for(const n of nodes){if(!n.vis)continue;const rad=Math.max(n.r*n.s*.75,4)+8;if(Math.hypot(n.sx-ev.clientX,n.sy-ev.clientY)<rad&&(!best||n.dep<best.dep))best=n}return best}
 function panBy(dx,dy){if(vmode==='arc'){arcPan(dx);return}const {right,up}=basis(),s=focal()/cam.dist;['tx','ty','tz'].forEach((k,i)=>{cam[k]-=(right[i]*dx+up[i]*dy)/s;goal[k]=cam[k]});dirty=true}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;closePop();
+cv.addEventListener('pointerdown',e=>{endAnn();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;closePop();
   drag={pan:e.shiftKey||e.button===2};if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}anim=false});
 cv.addEventListener('pointermove',e=>{
-  if(!drag){if(e.pointerType==='mouse'){if(bookHover(e))return;const n=pickAny(e);arcTip(e);if(n!==hover){hover=n;cv.style.cursor=n?'pointer':'';dirty=true}}return}
+  if(!drag){if(e.pointerType==='mouse'){if(bookHover(e))return;const n=pickAny(e);arcTip(e);nodeTip(e,n);if(n!==hover){hover=n;cv.style.cursor=n?'pointer':'';dirty=true}}return}
   const prev=pts.get(e.pointerId);if(!prev)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
   const dx=e.clientX-prev[0],dy=e.clientY-prev[1];moved+=Math.abs(dx)+Math.abs(dy);
   if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomBy(pinch/d,(a[0]+b[0])/2);pinch=d;panBy(dx/2,dy/2);return}
@@ -1401,7 +1421,7 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size===0){if(moved<6&&e.type==='poin
     const n=pickAny(e);if(n){go(n)}else if(sel||view!=='overview'){home()}}drag=null;pinch=0}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('pointerleave',()=>{if(!drag&&hover){hover=null;dirty=true}});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(vmode==='arc'&&Math.abs(e.deltaX)>Math.abs(e.deltaY))arcPan(-e.deltaX);else zoomBy(Math.exp(e.deltaY*.0012),e.clientX)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();endAnn();if(vmode==='arc'&&Math.abs(e.deltaX)>Math.abs(e.deltaY))arcPan(-e.deltaX);else zoomBy(Math.exp(e.deltaY*.0012),e.clientX)},{passive:false});
 cv.addEventListener('keydown',e=>{const k=e.key,m={ArrowLeft:[-.08,0],ArrowRight:[.08,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[k];
   if(m&&vmode==='arc'){if(m[0])arcPan(-m[0]*500);e.preventDefault()}
   else if(m){cam.yaw+=m[0];cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch+m[1]));dirty=true;e.preventDefault()}
@@ -1539,7 +1559,7 @@ const pop=$('pop');
 function closePop(){pop.classList.remove('on');$('setBtn').setAttribute('aria-expanded','false');openMenu(false)}
 $('setBtn').onclick=e=>{e.stopPropagation();openMenu(false);const on=!pop.classList.contains('on');pop.classList.toggle('on',on);$('setBtn').setAttribute('aria-expanded',on)};
 document.addEventListener('pointerdown',e=>{if(pop.classList.contains('on')&&!pop.contains(e.target)&&!$('setBtn').contains(e.target))closePop()});
-$('langSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===S.lang)return;S.lang=b.dataset.l;save();applyLang();show(view,view==='group'?filter.slice(2):sel);if(view==='overview')counted=true;updCap();if(aInfo.classList.contains('on'))showArcInfo()};
+$('langSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===S.lang)return;S.lang=b.dataset.l;save();applyLang();show(view,view==='group'?filter.slice(2):sel);if(view==='overview')counted=true;updCap();if(aInfo.classList.contains('on'))showArcInfo();if(ann&&!ann.out)showAnn()};
 $('modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();applyTheme();show(view,view==='group'?filter.slice(2):sel);if(view==='overview')counted=true};
 $('animSw').onclick=()=>{S.anim=!S.anim;save();applyAnim();toast(S.anim?T.animOn:T.animOff)};
 $('motSw').onclick=()=>{S.motion=!S.motion;save();$('motSw').setAttribute('aria-checked',S.motion);if(!S.motion){sparks=[];asparks=[];introT0=0;aT0=0}toast(S.motion?T.motOn:T.motOff);dirty=true};
@@ -1586,7 +1606,7 @@ function tourStep(i){
   const hx1=x2-h*Math.cos(ang-.45),hy1=y2-h*Math.sin(ang-.45),hx2=x2-h*Math.cos(ang+.45),hy2=y2-h*Math.sin(ang+.45);
   $('arrow').innerHTML=`<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}"/><path class="head" d="M${hx1} ${hy1} L${x2} ${y2} L${hx2} ${hy2}"/>`;
 }
-function openTour(){closePop();hideArcInfo();if(imm)setImm(false);if(query)clearSearch(true);if(view!=='overview')home();setSheet('peek');tour.classList.add('on');setTimeout(()=>tourStep(0),S.anim?380:0)}
+function openTour(){closePop();hideArcInfo();endAnn();if(imm)setImm(false);if(query)clearSearch(true);if(view!=='overview')home();setSheet('peek');tour.classList.add('on');setTimeout(()=>tourStep(0),S.anim?380:0)}
 function closeTour(){tour.classList.remove('on')}
 $('helpBtn').onclick=openTour;$('tX').onclick=closeTour;$('tBack').onclick=()=>tourStep(ti-1);
 $('tNext').onclick=()=>ti===STEPS.length-1?closeTour():tourStep(ti+1);
@@ -1617,6 +1637,9 @@ function bookHover(e){if(vmode!=='arc'||e.pointerType!=='mouse')return false;con
   htip.innerHTML=T.bookTip(`<span style="color:${bookCol(i)}">${esc(bookL(CANON[i]))}</span>`,CHN[i],BPC[i],T.genres[genreOf(i)]);tipSrc='book';placeTip(x,y-4,x,y-4,'above');htip.classList.add('on');
   if(hover){hover=null;dirty=true}cv.style.cursor='default';return true}
 cv.addEventListener('pointerleave',()=>{if(hovBook>=0){hovBook=-1;dirty=true}if(tipSrc==='book'||tipSrc==='arc')hideTip()});
+function nodeTip(e,n){if(vmode!=='web'){return}if(!n){if(tipSrc==='node')hideTip();return}
+  const c=col(n),t=n.kind==='core'?T.nodeTip.core:n.kind==='hub'?T.nodeTip.hub(tcount(n.id)):n.kind==='p'?esc(n.text.length>70?n.text.slice(0,68)+'…':n.text):T.nodeTip.core;
+  htip.innerHTML=`<span style="color:${c}">${esc(n.label)}</span><small>${t}</small>`;tipSrc='node';placeTip(e.clientX,e.clientY-14,e.clientX,e.clientY-14,'above');htip.classList.add('on')}
 function arcTip(e){const A=vmode==='arc'?arcHitA:null;if(!A){if(tipSrc==='arc')hideTip();return}
   let k=A.k;if(sel&&sel.kind==='hub'&&ncats(A.a).includes(sel.id)&&ncats(A.b).includes(sel.id))k=sel.id;
   const c=A.x?(pal.light?'#a8860c':'#f0c95e'):col(byId[k]);
@@ -1633,6 +1656,66 @@ function showArcInfo(){const gold=pal.light?'#b07d12':'#ffd479',ln=`<path d="M2 
   aInfo.innerHTML=`<div class="aiH"><b>${T.aTitle}</b><button id="aiX" aria-label="${T.aOk}">${'<svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>'}</button></div><p>${T.aLead}</p><ul>${T.aItems.map((t,i)=>`<li style="--i:${i}">${icons[i]}<span>${t}</span></li>`).join('')}</ul><p>${T.aFoot}</p><button class="aiOk" id="aiOk">${T.aOk}</button>`;
   aInfo.classList.add('on');$('aiX').onclick=$('aiOk').onclick=hideArcInfo}
 function hideArcInfo(){aInfo.classList.remove('on')}
+
+// ---------- on-map callouts ----------
+let ann=null;const annBar=$('annBar');
+function showAnn(){hideArcInfo();ann={v:vmode,t0:performance.now()+250,out:0,pick:null};
+  annBar.querySelector('span').textContent=T.annBar;$('annMore').textContent=T.annMore;$('annOk').textContent=T.annOk;$('annMore').style.display=vmode==='arc'?'':'none';
+  placeBar();annBar.classList.add('on');dirty=true}
+function endAnn(){if(!ann||ann.out)return;ann.out=performance.now();annBar.classList.remove('on');dirty=true}
+function placeBar(){annBar.style.top=(fr.y0+(vmode==='arc'&&!imm?52:10))+'px';annBar.style.left=((fr.x0+fr.x1)/2)+'px'}
+$('annOk').onclick=endAnn;$('annMore').onclick=()=>{endAnn();showArcInfo()};
+function annPickArc(g){const w=g.R-g.L,vis=A=>AX(g,A.a.ax)>=g.L&&AX(g,A.b.ax)<=g.R;
+  let gold=null,gs=-1;for(const A of XA){if(!vis(A))continue;const s=AX(g,A.b.ax)-AX(g,A.a.ax);if(s>gs&&s<w*.75){gs=s;gold=A}}
+  const gm=gold?(AX(g,gold.a.ax)+AX(g,gold.b.ax))/2:g.L+w*.7,want=gm>g.L+w*.5?g.L+w*.2:g.L+w*.8;
+  let th=null,tb=1e9;for(const A of ARCS){if(A.x||!vis(A))continue;const x1=AX(g,A.a.ax),x2=AX(g,A.b.ax),s=x2-x1;const d=Math.abs((x1+x2)/2-want)+Math.abs(s-w*.16)*1.5;if(d<tb){tb=d;th=A}}
+  let tk=null,ts=-1;const tw=g.L+w*.62;for(const n of P){const x=AX(g,n.ax);if(x<g.L||x>g.R)continue;const sc=n.nb.size*3-Math.abs(x-tw)/8;if(sc>ts){ts=sc;tk=n}}
+  return{gold,th,tk}}
+function annPickWeb(){const cx=(fr.x0+fr.x1)/2,cy=(fr.y0+fr.y1)/2,core=byId.core;let hub=null,hs=-1;
+  for(const n of nodes)if(n.kind==='hub'&&n.vis){const sc=n.s*2-Math.abs(n.sx-(cx-(fr.x1-fr.x0)*.25))/200-Math.abs(n.sy-(cy-(fr.y1-fr.y0)*.18))/200;if(sc>hs){hs=sc;hub=n}}
+  let p=null,ps=-1;for(const n of P)if(n.vis&&hub&&n.cat!==hub.cat){const sc=n.s*3-Math.abs(n.sx-(cx+(fr.x1-fr.x0)*.22))/120-Math.abs(n.sy-(cy+(fr.y1-fr.y0)*.15))/120;if(sc>ps){ps=sc;p=n}}
+  let lp=null,ls=-1;if(hub)for(const n of P)if(n.vis&&n.cat===hub.cat&&n!==p){const d=Math.hypot(n.sx-hub.sx,n.sy-hub.sy);if(d>ls&&d<(fr.x1-fr.x0)*.35){ls=d;lp=n}}
+  return{core,hub,p,lp}}
+function wrapT(t,maxW){const out=[];let line='';for(const w of (S.lang==='zh'?[...t]:t.split(' '))){const tr=line?(S.lang==='zh'?line+w:line+' '+w):w;if(ctx.measureText(tr).width>maxW&&line){out.push(line);line=w}else line=tr}if(line)out.push(line);return out}
+function drawAnn(now){if(!ann||ann.v!==vmode){if(ann&&ann.v!==vmode){ann=null;annBar.classList.remove('on')}return}
+  const fo=ann.out?Math.max(0,1-(now-ann.out)/300):1;if(!fo){ann=null;return}placeBar();
+  const sm=W<560,items=[];
+  if(vmode==='arc'){const g=arcGeo();if(!ann.pick)ann.pick=annPickArc(g);const {gold,th,tk}=ann.pick,gc=pal.light?'#b07d12':'#ffd479';
+    const apex=A=>{const x1=AX(g,A.a.ax),x2=AX(g,A.b.ax);return[(x1+x2)/2,g.by-ARY(g,A)]};
+    if(gold){const [x,y]=apex(gold);items.push({x,y,c:gc,t:T.annA[0],dx:x>(fr.x0+fr.x1)/2?-1:1,dy:.6,arc:gold})}
+    if(th){const [x,y]=apex(th);items.push({x,y,c:pal[CATS[th.k][1]],t:T.annA[1],dx:x>(fr.x0+fr.x1)/2?1:-1,dy:-.2,arc:th})}
+    if(tk){const x=AX(g,tk.ax);items.push({x,y:g.by+6,c:col(tk),t:T.annA[2],dx:x>(fr.x0+fr.x1)/2?1:-1,ly:g.by-(sm?34:52),seg:[x,g.by+3,x,g.by+5+Math.min(tk.nb.size,12)*1.25]})}
+    {const i=18,x=(AX(g,CHOFF[i])+AX(g,CHOFF[i]+CHN[i]))/2;items.push({x,y:g.by+(sm?23:27),c:bookCol(i),t:T.annA[3],dx:x>(fr.x0+fr.x1)/2?1:-1,ly:g.by-(sm?34:52),rect:[AX(g,CHOFF[i]),g.by+(sm?19:22),AX(g,CHOFF[i]+CHN[i])-AX(g,CHOFF[i]),sm?9:11]})}}
+  else{const k=annPickWeb();const cx=(fr.x0+fr.x1)/2,cy=(fr.y0+fr.y1)/2,dir=n=>[Math.sign(n.sx-cx)||1,(n.sy-cy)/Math.max(60,Math.abs(n.sx-cx))];
+    if(k.core?.vis)items.push({x:k.core.sx,y:k.core.sy,c:col(k.core),t:T.annW[0],dx:-1,dy:-1.1,r:k.core.r*k.core.s*.8});
+    if(k.hub){const [a,b]=dir(k.hub);items.push({x:k.hub.sx,y:k.hub.sy,c:col(k.hub),t:[T.annW[1][0],T.annW[1][1](k.hub.label)],dx:a,dy:b-.8,r:k.hub.r*k.hub.s*.8})}
+    if(k.p){const [a,b]=dir(k.p);items.push({x:k.p.sx,y:k.p.sy,c:col(k.p),t:[T.annW[2][0],T.annW[2][1](k.p.label)],dx:a,dy:b+.6,r:Math.max(3,k.p.r*k.p.s*.8)})}
+    if(k.hub&&k.lp){const x=(k.hub.sx+k.lp.sx)/2,y=(k.hub.sy+k.lp.sy)/2;items.push({x,y,c:col(k.hub),t:T.annW[3],dx:x>cx?1:-1,dy:.9,seg:[k.hub.sx,k.hub.sy,k.lp.sx,k.lp.sy]})}}
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);const fsT=sm?12.5:13.5,fsS=sm?11.5:12.5,bw=sm?150:200,boxes=[];
+  items.forEach((it,i)=>{const a=Math.max(0,Math.min(1,(now-ann.t0-i*320)/380))*fo;if(a<=0){dirty=true;return}if(a<1)dirty=true;
+    ctx.font=`600 ${fsT}px ${FONTS}`;const L1=wrapT(it.t[0],bw);ctx.font=`${fsS}px ${FONTS}`;const L2=wrapT(it.t[1],bw);
+    ctx.font=`600 ${fsT}px ${FONTS}`;let w=Math.max(...L1.map(l=>ctx.measureText(l).width));ctx.font=`${fsS}px ${FONTS}`;w=Math.max(w,...L2.map(l=>ctx.measureText(l).width))+20;
+    const h=L1.length*(fsT+4)+L2.length*(fsS+3)+14,gap=sm?36:56;
+    let bx=it.x+it.dx*(it.ly!=null?14:gap)-(it.dx<0?w:0),by=it.ly!=null?it.ly-h:it.y+it.dy*gap-h/2;
+    bx=Math.max(fr.x0+8,Math.min(fr.x1-8-w,bx));by=Math.max(fr.y0+(vmode==='arc'?92:48),Math.min(fr.y1-8-h,by));
+    for(let k=0;k<6;k++){let hit=false;for(const o of boxes)if(bx<o.x+o.w+6&&bx+w+6>o.x&&by<o.y+o.h+6&&by+h+6>o.y){by=it.dy>0?o.y+o.h+8:o.y-h-8;hit=true}if(!hit)break;by=Math.max(fr.y0+40,Math.min(fr.y1-8-h,by))}
+    {const cr=$('ctrls').getBoundingClientRect();if(cr.width&&by<cr.bottom+6&&by+h>cr.top-6&&bx+w>cr.left-6)bx=Math.max(fr.x0+8,cr.left-8-w)}
+    boxes.push({x:bx,y:by,w,h});ctx.globalAlpha=a;
+    if(it.arc){const g=arcGeo(),x1=AX(g,it.arc.a.ax),x2=AX(g,it.arc.b.ax),rx=(x2-x1)/2;ctx.strokeStyle=it.c;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x1+rx,g.by,rx,ARY(g,it.arc),0,Math.PI,2*Math.PI);ctx.stroke()}
+    if(it.rect){ctx.strokeStyle=pal.text;ctx.lineWidth=2;ctx.strokeRect(it.rect[0]-1.5,it.rect[1]-1.5,it.rect[2]+3,it.rect[3]+3)}
+    if(it.seg){ctx.strokeStyle=it.c;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(it.seg[0],it.seg[1]);ctx.lineTo(it.seg[2],it.seg[3]);ctx.stroke()}
+    // leader + target ring
+    const ex=Math.max(bx,Math.min(bx+w,it.x)),ey=Math.max(by,Math.min(by+h,it.y));
+    ctx.strokeStyle=it.c;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
+    const rr=(it.r||5)+4+(S.motion?Math.sin(now/260+i)*1.5:0);ctx.lineWidth=2;ctx.beginPath();ctx.arc(it.x,it.y,rr,0,7);ctx.stroke();
+    ctx.fillStyle=it.c;ctx.beginPath();ctx.arc(it.x,it.y,2.5,0,7);ctx.fill();
+    // box
+    ctx.fillStyle=pal.light?'rgba(255,255,255,.95)':'rgba(44,44,46,.95)';ctx.strokeStyle=it.c;ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.roundRect(bx,by,w,h,10);ctx.fill();ctx.stroke();
+    ctx.fillStyle=it.c;ctx.fillRect(bx+1,by+8,3,h-16);
+    ctx.textAlign='left';ctx.textBaseline='top';let ty=by+7;ctx.fillStyle=pal.text;ctx.font=`600 ${fsT}px ${FONTS}`;for(const l of L1){ctx.fillText(l,bx+11,ty);ty+=fsT+4}
+    ctx.globalAlpha=a*.72;ctx.font=`${fsS}px ${FONTS}`;for(const l of L2){ctx.fillText(l,bx+11,ty);ty+=fsS+3}});
+  ctx.restore();if(ann.out)dirty=true}
 
 // ---------- full screen ----------
 const cap=$('cap');let native=false;
@@ -1686,6 +1769,7 @@ const start=d=>{if(S.panel===false)setPanel(false,true);size();if(S.view==='arc'
   else if(d?.sel&&byId[d.sel]){go(byId[d.sel])}
   else show('overview');
   if(S.motion&&!d?.sel){if(vmode==='arc'){aT0=performance.now()+150;arcDrawn=true}else introT0=performance.now()+150}
+  if(!d?.q)setTimeout(()=>{if(!ann&&!query&&!tour.classList.contains('on'))showAnn()},vmode==='arc'?1600:2300);
   requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
