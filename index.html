@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Promises">
 <meta name="claude:search" content="An interactive 3D neural-network style mind map of the promises God makes in the Bible, each glowing node a promise with its verse reference, clustered around colour-coded themes such as salvation, peace, provision and protection. Rotate it 360 degrees, zoom, search, filter by theme, or step through the promises in Bible order from Genesis to Revelation. iOS-style interface with frosted bars, a bottom sheet, light and dark modes and a guided help tour. Like a knowledge graph or Obsidian graph view of scripture.">
 <style>
@@ -566,7 +566,7 @@ h2{margin:0 0 3px;font-size:21px;font-weight:700;letter-spacing:-.4px;line-heigh
 .bookh{position:sticky;top:-1px;z-index:2;margin:12px -2px 4px;padding:4px 6px;font-size:13px;font-weight:600;color:var(--ink2);background:var(--bg);border-radius:6px}
 :root[data-tab=map]:not([data-view=list]) .bookh{background:transparent;position:static}
 .steps{margin:4px 0 0;padding-left:22px;font-size:15px;line-height:1.6}
-canvas.imgprev{position:static;inset:auto;width:auto;height:auto;cursor:default;touch-action:auto;display:block;margin:0 auto 10px;max-width:100%;max-height:46dvh;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+canvas.imgprev,img.imgprev{position:static;inset:auto;width:auto;height:auto;cursor:default;touch-action:auto;display:block;margin:0 auto 10px;max-width:100%;max-height:46dvh;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 .sw2{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
 .sw2 button{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--sep)}
 .sw2 button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
@@ -675,14 +675,12 @@ canvas.imgprev{position:static;inset:auto;width:auto;height:auto;cursor:default;
 .stepin{font-size:12px;color:var(--ink2);text-align:center;margin:-2px 0 8px;line-height:1.4}
 .stepin button{color:var(--blue);font-size:12px;font-weight:500;padding:2px 0}
 
-/* iOS home-screen app: fill the strip some iOS versions leave under the page */
-#tabs{bottom:calc(-1 * var(--sbgap,0px))}
-@media (orientation:landscape) and (min-width:640px){#tabs{bottom:auto}}
-
 .imghold{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
 .imghold img{max-width:100%;max-height:68vh;border-radius:12px;-webkit-touch-callout:default;user-select:auto}
 .imghold p{color:#fff;font-size:15px;text-align:center;margin:0;max-width:320px;line-height:1.4}
 .imghold .btnw{width:auto;min-width:140px}
+
+img.imgprev{min-height:120px;background:var(--fill);-webkit-touch-callout:default}
 
 @media (max-width:430px){.vseg button[aria-pressed=false] span{display:none}.vseg button[aria-pressed=false]{padding:0 8px}}
 .noanim *,.noanim *::before,.noanim *::after{transition:none!important;animation:none!important}
@@ -1590,8 +1588,7 @@ let W=0,H=0,dpr=1,dirty=true,hover=null,sel=null,filter=null,query='',asc=true,v
 const HOME={yaw:.6,pitch:-.25,dist:RAD*1.15/.44,tx:0,ty:0,tz:0};
 const cam={...HOME},goal={...HOME};
 let anim=false,fr={x0:0,x1:1,y0:0,y1:1},ripples=[],imm=false;
-function sbGap(){if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)||side())return 0;let pr=document.getElementById('saProbe');if(!pr){pr=document.createElement('div');pr.id='saProbe';pr.style.cssText='position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top)';document.body.appendChild(pr)}const top=pr.offsetHeight,g=Math.round(Math.max(screen.height,screen.width)-innerHeight);return top>0&&g>0&&g<=120?g:0}
-function size(){W=innerWidth;H=innerHeight;const sg=sbGap();root.style.setProperty('--sbgap',sg+'px');root.style.setProperty('--tabh',(side()?0:$('tabs').offsetHeight-sg)+'px');dpr=Math.min(devicePixelRatio||1,2.5);cv.width=W*dpr;cv.height=H*dpr;
+function size(){W=innerWidth;H=innerHeight;root.style.setProperty('--tabh',(side()?0:$('tabs').offsetHeight)+'px');dpr=Math.min(devicePixelRatio||1,2.5);cv.width=W*dpr;cv.height=H*dpr;
   root.style.setProperty('--navh',nav.getBoundingClientRect().height+'px');setSheet(sheetState,true);dirty=true}
 const ro=new ResizeObserver(size);ro.observe(document.body);ro.observe(nav);
 const side=()=>matchMedia('(orientation:landscape) and (min-width:640px)').matches;
@@ -2218,7 +2215,7 @@ promiseHTML=function(n){
 function scrInfo(){const pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(pr);
   const cs=getComputedStyle(pr),sa=['Top','Right','Bottom','Left'].map(k=>parseFloat(cs['padding'+k])).join('/');pr.remove();
   const t=$('tabs').getBoundingClientRect(),vv=window.visualViewport;
-  return `Screen check · ih ${innerHeight} · sh ${screen.height} · ch ${document.documentElement.clientHeight} · vv ${vv?Math.round(vv.height):'-'} · safe ${sa} · tabs ${Math.round(t.top)}–${Math.round(t.bottom)} · gap ${getComputedStyle(document.documentElement).getPropertyValue('--sbgap')||'0'} · ${navigator.standalone?'ios-sa':'sa'}`}
+  return `Screen check · ih ${innerHeight} · sh ${screen.height} · ch ${document.documentElement.clientHeight} · vv ${vv?Math.round(vv.height):'-'} · safe ${sa} · tabs ${Math.round(t.top)}–${Math.round(t.bottom)} · ${navigator.standalone?'ios-sa':'sa'}`}
 let ctxOpen=false;
 // remember the list a promise was opened from, so Earlier / Later walks that list
 let PLIST=null;
@@ -2386,7 +2383,7 @@ function installModal(){const ua=navigator.userAgent,ios=!/android/i.test(ua)&&(
 const IMG={size:'sq',style:0,full:true};
 async function imgModal(n){const v=await verseAsync(n).catch(()=>null),I=T.img;
   const sty=['#151a24','#f4f1ea',PAL.dark[n.cn],'#fbf6ea'];
-  openModal(I.title,`<canvas id="imgC" class="imgprev"></canvas>
+  openModal(I.title,`<canvas id="imgC" style="display:none"></canvas><img id="imgP" class="imgprev" alt="">
    <div class="lbl">${I.size}</div><div class="mseg" id="imSz"><button data-v="sq">${I.square}</button><button data-v="st">${I.story}</button></div>
    ${v?`<div class="lbl">${I.text}</div><div class="mseg" id="imTx"><button data-v="1">${I.full}</button><button data-v="0">${I.short}</button></div>`:''}
    <div class="lbl">${I.style}</div><div class="sw2" id="imSt">${sty.map((c,i)=>`<button data-v="${i}" aria-label="${I.styles[i]}" title="${I.styles[i]}" style="background:${c}"></button>`).join('')}</div>
@@ -2397,7 +2394,7 @@ async function imgModal(n){const v=await verseAsync(n).catch(()=>null),I=T.img;
   // the file is made ahead of the tap: iPhone only allows sharing straight from a tap,
   // and waiting for the picture to be encoded inside the tap made sharing silently fail
   const fname=`${n.id.replace(/[^\w]+/g,'-')}.png`;let FILE=null,seq=0;
-  const prep=()=>{const k=++seq,sb=$('imShare');FILE=null;sb.disabled=true;sb.style.opacity=.5;$('imgC').toBlob(b=>{if(k!==seq)return;if(b)FILE=new File([b],fname,{type:'image/png'});sb.disabled=false;sb.style.opacity=''},'image/png')};
+  const prep=()=>{const k=++seq,sb=$('imShare');FILE=null;sb.disabled=true;sb.style.opacity=.5;$('imgC').toBlob(b=>{if(k!==seq)return;if(b){FILE=new File([b],fname,{type:'image/png'});const im=$('imgP');if(im){if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);im.dataset.u=im.src=URL.createObjectURL(b)}}sb.disabled=false;sb.style.opacity=''},'image/png')};
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const hold=()=>{const o=document.createElement('div');o.className='imghold';o.innerHTML=`<img alt="${esc(n.label)}" src="${$('imgC').toDataURL('image/png')}"><p>${I.hold}</p><button class="btnw pri">${I.done}</button>`;
     o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)};
