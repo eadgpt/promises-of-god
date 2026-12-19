@@ -675,6 +675,10 @@ canvas.imgprev{position:static;inset:auto;width:auto;height:auto;cursor:default;
 .stepin{font-size:12px;color:var(--ink2);text-align:center;margin:-2px 0 8px;line-height:1.4}
 .stepin button{color:var(--blue);font-size:12px;font-weight:500;padding:2px 0}
 
+/* iOS home-screen app: fill the strip some iOS versions leave under the page */
+#tabs{bottom:calc(-1 * var(--sbgap,0px))}
+@media (orientation:landscape) and (min-width:640px){#tabs{bottom:auto}}
+
 @media (max-width:430px){.vseg button[aria-pressed=false] span{display:none}.vseg button[aria-pressed=false]{padding:0 8px}}
 .noanim *,.noanim *::before,.noanim *::after{transition:none!important;animation:none!important}
 .noanim #arrow path{stroke-dashoffset:0}
@@ -1581,7 +1585,8 @@ let W=0,H=0,dpr=1,dirty=true,hover=null,sel=null,filter=null,query='',asc=true,v
 const HOME={yaw:.6,pitch:-.25,dist:RAD*1.15/.44,tx:0,ty:0,tz:0};
 const cam={...HOME},goal={...HOME};
 let anim=false,fr={x0:0,x1:1,y0:0,y1:1},ripples=[],imm=false;
-function size(){W=innerWidth;H=innerHeight;root.style.setProperty('--tabh',(side()?0:$('tabs').offsetHeight)+'px');dpr=Math.min(devicePixelRatio||1,2.5);cv.width=W*dpr;cv.height=H*dpr;
+function sbGap(){if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)||side())return 0;let pr=document.getElementById('saProbe');if(!pr){pr=document.createElement('div');pr.id='saProbe';pr.style.cssText='position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top)';document.body.appendChild(pr)}const top=pr.offsetHeight,g=Math.round(Math.max(screen.height,screen.width)-innerHeight);return top>0&&g>0&&g<=120?g:0}
+function size(){W=innerWidth;H=innerHeight;const sg=sbGap();root.style.setProperty('--sbgap',sg+'px');root.style.setProperty('--tabh',(side()?0:$('tabs').offsetHeight-sg)+'px');dpr=Math.min(devicePixelRatio||1,2.5);cv.width=W*dpr;cv.height=H*dpr;
   root.style.setProperty('--navh',nav.getBoundingClientRect().height+'px');setSheet(sheetState,true);dirty=true}
 const ro=new ResizeObserver(size);ro.observe(document.body);ro.observe(nav);
 const side=()=>matchMedia('(orientation:landscape) and (min-width:640px)').matches;
