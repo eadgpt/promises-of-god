@@ -672,6 +672,9 @@ canvas.imgprev{position:static;inset:auto;width:auto;height:auto;cursor:default;
 .lback svg.i{width:17px;height:17px;stroke-width:2.4}
 .lback:hover{background:var(--card2)}
 
+.stepin{font-size:12px;color:var(--ink2);text-align:center;margin:-2px 0 8px;line-height:1.4}
+.stepin button{color:var(--blue);font-size:12px;font-weight:500;padding:2px 0}
+
 @media (max-width:430px){.vseg button[aria-pressed=false] span{display:none}.vseg button[aria-pressed=false]{padding:0 8px}}
 .noanim *,.noanim *::before,.noanim *::after{transition:none!important;animation:none!important}
 .noanim #arrow path{stroke-dashoffset:0}
@@ -2129,7 +2132,7 @@ I2.zh.data={h:'隐私',row:'你的数据',rowS:'保存了什么，存在哪里',
  netH:'什么时候会联网',net:'上下文经文和其他译本来自 bible-api.com。只会发送经文出处（例如“约翰福音 3”），不会发送任何关于你的信息。',
  goneH:'须知',gone:'数据不会同步到其他手机或浏览器。清除浏览器数据或删除主屏幕上的应用，数据也会一并删除。',
  wipe:'清除这台设备上的数据',confirm:'要清除这台设备上的收藏、背诵进度和设置吗？此操作无法撤销。'};
-I2.en.backMap='Back to map';I2.zh.backMap='返回地图';I2.en.trans='Bible version';I2.zh.trans='圣经译本';I2.en.trOff='Works offline';I2.zh.trOff='可离线使用';I2.en.trNet='Needs internet';I2.zh.trNet='需要联网';
+I2.en.stepIn=l=>`Stepping through ${l}`;I2.zh.stepIn=l=>`正在浏览：${l}`;I2.en.stepAll=n=>`See all ${n} instead`;I2.zh.stepAll=n=>`改为浏览全部 ${n} 条`;I2.en.backMap='Back to map';I2.zh.backMap='返回地图';I2.en.trans='Bible version';I2.zh.trans='圣经译本';I2.en.trOff='Works offline';I2.zh.trOff='可离线使用';I2.en.trNet='Needs internet';I2.zh.trNet='需要联网';
 I2.en.more.ver='Bible text: World English Bible, Berean Standard Bible, King James Version, American Standard Version, Bible in Basic English, and 和合本 Chinese Union Version. All public domain.';
 I2.zh.more.ver='经文：和合本（简体、繁體）及 World English Bible、Berean Standard Bible、King James Version、American Standard Version、Bible in Basic English，均为公有领域。';
 for(const l of ['en','zh'])I2[l].trName=Object.fromEntries([...TRV.en,...TRV.zh].map(x=>[x[0],x[1]]));
@@ -2189,18 +2192,28 @@ async function speak(n,btn){if(!('speechSynthesis' in window))return;if(speaking
 // ---------- promise view ----------
 const acts5=n=>`<div class="acts5"><button data-save="${esc(n.id)}" class="${isSaved(n.id)?'on':''}" aria-pressed="${isSaved(n.id)}">${ICON.heart}<span>${isSaved(n.id)?T.savedB:T.save}</span></button><button data-act="share" data-id2="${esc(n.id)}">${ICON.share}<span>${T.share}</span></button><button data-act="img" data-id2="${esc(n.id)}">${ICON.image}<span>${T.image}</span></button><button data-act="tts" data-tts data-id2="${esc(n.id)}">${speaking===n.id?ICON.stop:ICON.speak}<span>${speaking===n.id?T.stop:T.listen}</span></button><button data-act="copy" data-id2="${esc(n.id)}">${ICON.copy}<span>${T.copy}</span></button></div>`;
 promiseHTML=function(n){
-  const i=CANONP.indexOf(n),a=CANONP[i-1],b=CANONP[i+1],themes=[n.cat,...n.also].map(k=>byId[k]),kin=[...n.nb].filter(x=>x.kind==='p').sort((x,y)=>x.ord-y.ord);
+  const L=PLIST&&PLIST.ids.includes(n.id)?PLIST.ids.map(id=>byId[id]):null,SQ=L||CANONP;
+  const i=SQ.indexOf(n),a=SQ[i-1],b=SQ[i+1],themes=[n.cat,...n.also].map(k=>byId[k]),kin=[...n.nb].filter(x=>x.kind==='p').sort((x,y)=>x.ord-y.ord);
   const nPr=vmode==='arc'?(buildArcs(),ARCS.filter(A=>!A.x&&(A.a===n||A.b===n)).length):0,nX=n.xr.length,pNote=anote(T.anoteP(nPr,nX),col(n));
   return `${back()}<div class="kicker"><i style="background:${col(n)}"></i>${esc(byId[n.cat].label)}</div><h2>${esc(n.label)}</h2>${pNote}<p class="ptext" data-peek>${esc(n.text)}</p>
   <div class="vq" id="vq"><p class="wait">${T.verseWait}</p></div>
   ${acts5(n)}
   ${tab!=='map'||vmode==='list'?`<button class="btnw" data-act="onmap" data-id2="${esc(n.id)}">${ICON.map}${T.onMap}</button>`:''}
-  <div class="stepper"><button ${a?`data-id="${esc(a.id)}"`:'disabled'} aria-label="Earlier promise">${ICON.left}<span>${T.earlier}<b>${a?esc(a.label):'—'}</b></span></button><div class="pos"><span><b>${i+1}</b><br>${T.of} ${CANONP.length}</span></div><button ${b?`data-id="${esc(b.id)}"`:'disabled'} aria-label="Later promise"><span>${T.later}<b>${b?esc(b.label):'—'}</b></span>${ICON.right}</button></div>
+  <div class="stepper"><button ${a?`data-id="${esc(a.id)}"`:'disabled'} aria-label="Earlier promise">${ICON.left}<span>${T.earlier}<b>${a?esc(a.label):'—'}</b></span></button><div class="pos"><span><b>${i+1}</b><br>${T.of} ${SQ.length}</span></div><button ${b?`data-id="${esc(b.id)}"`:'disabled'} aria-label="Later promise"><span>${T.later}<b>${b?esc(b.label):'—'}</b></span>${ICON.right}</button></div>${L?`<p class="stepin">${esc(T.stepIn(PLIST.label))} · <button data-act="plistOff">${T.stepAll(CANONP.length)}</button></p>`:''}
   <h3>${T.themes}</h3><div class="tchips">${themes.map(t=>`<button class="chip" data-id="${t.id}"><i style="background:${col(t)}"></i>${esc(t.label)}</button>`).join('')}</div>
   ${n.xr.length?`<h3>${T.xrefs}</h3><div class="group xrow">${[...n.xr].sort((a,b)=>a.ord-b.ord).map(row).join('')}</div>`:''}
   ${kin.length?`<h3>${esc(T.alsoIn(bookL(book(n.id))))}</h3><div class="group">${kin.map(row).join('')}</div>`:''}
   <div class="links"><a href="${gw(n.id)}" target="_blank" rel="noopener">${ICON.book}${T.readOn}</a>${HASFB?`<a href="${mailto(T.fbSubj(n.id),T.fbBody(n.id,n.text))}">${ICON.flag}${T.report}</a>`:''}</div>`};
 let ctxOpen=false;
+// remember the list a promise was opened from, so Earlier / Later walks that list
+let PLIST=null;
+panel.addEventListener('click',e=>{const r=e.target.closest('.row[data-id]');if(!r)return;const n=byId[r.dataset.id];if(!n||n.kind!=='p')return;
+  if(view==='promise'){PLIST=null;return}
+  const ids=[...new Set([...panel.querySelectorAll('.row[data-id]')].map(x=>x.dataset.id).filter(id=>byId[id]&&byId[id].kind==='p'))];
+  if(ids.length<2||ids.length>=CANONP.length){PLIST=null;return}
+  const lb=view==='search'?`“${query}”`:(panel.querySelector('h1,h2')?.textContent||'').trim();
+  PLIST={ids,label:lb}},true);
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=plistOff]');if(!b)return;e.stopImmediatePropagation();PLIST=null;if(sel)show('promise',sel)},true);
 function fillVerse(n){const el=$('vq');if(!el||sel!==n)return;const tr=trNow(),v=verseNow(n);
   const foot=()=>`<div class="tr"><span>${T.trName[tr]}</span><button data-act="ctx">${ctxOpen?T.hideCtx:T.showCtx}</button></div><div id="ctxBox"></div>`;
   if(v){el.innerHTML=`<p>${esc(v)}</p>${foot()}`;if(ctxOpen)fillCtx(n);return}
@@ -2424,7 +2437,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)re
   else if(a==='tour'){setTab('map');if(vmode==='list')setView('web',true);setTimeout(openTour,80)}else if(a==='install')installModal();else if(a==='exitList')exitList();else if(a==='data')dataModal()},true);
 
 // ---------- go/home: stack aware ----------
-go=function(n,fromMap){stopSpeak();if(fromMap&&tab!=='map')setTab('map');
+go=function(n,fromMap){stopSpeak();if(fromMap)PLIST=null;if(fromMap&&tab!=='map')setTab('map');
   if(n.kind==='p'){if(view==='promise')show('promise',n);else nav2('promise',n)}
   else if(n.kind==='hub'){filter=n.id;updateChips();if(view==='hub')show('hub',n);else nav2('hub',n)}else{home();return}
   focus(n);burst(n);updCap()};
