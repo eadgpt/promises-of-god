@@ -1,5 +1,5 @@
 // Promises of God: offline support
-const V='pog-v4',BIBLE='pog-bible';
+const V='pog-v5',BIBLE='pog-bible';
 const CORE=['./','index.html','verses.json','manifest.json','icon-192.png','icon-512.png','icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==BIBLE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
