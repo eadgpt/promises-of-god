@@ -679,6 +679,11 @@ canvas.imgprev{position:static;inset:auto;width:auto;height:auto;cursor:default;
 #tabs{bottom:calc(-1 * var(--sbgap,0px))}
 @media (orientation:landscape) and (min-width:640px){#tabs{bottom:auto}}
 
+.imghold{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+.imghold img{max-width:100%;max-height:68vh;border-radius:12px;-webkit-touch-callout:default;user-select:auto}
+.imghold p{color:#fff;font-size:15px;text-align:center;margin:0;max-width:320px;line-height:1.4}
+.imghold .btnw{width:auto;min-width:140px}
+
 @media (max-width:430px){.vseg button[aria-pressed=false] span{display:none}.vseg button[aria-pressed=false]{padding:0 8px}}
 .noanim *,.noanim *::before,.noanim *::after{transition:none!important;animation:none!important}
 .noanim #arrow path{stroke-dashoffset:0}
@@ -2096,7 +2101,7 @@ en:{tabs:{map:'Map',today:'Today',feel:'Feel',saved:'Saved',more:'More'},tabT:{t
  moodSub:n=>`${n} promises, the best-known first`,
  showCtx:'Show surrounding verses',hideCtx:'Hide surrounding verses',loading:'Loading…',ctxFail:'Couldn’t load the passage. Check your connection and try again.',verseWait:'Loading the full verse…',verseOff:'The full verse needs an internet connection the first time.',
  onMap:'Show on map',report:'Report a mistake',readOn:'Read on Bible Gateway',linkCopied:'Link copied',trName:{web:'World English Bible',kjv:'King James Version',cuv:'和合本'},
- img:{title:'Make an image',size:'Size',square:'Square',story:'Story',style:'Style',styles:['Night','Light','Colour','Paper'],text:'Text',full:'Full verse',short:'Short',save:'Save image',share:'Share',saved:'Image saved',foot:'Promises of God'},
+ img:{title:'Make an image',size:'Size',square:'Square',story:'Story',style:'Style',styles:['Night','Light','Colour','Paper'],text:'Text',full:'Full verse',short:'Short',save:'Save image',share:'Share',saved:'Image saved',hold:'Press and hold the picture, then tap Save to Photos or Share.',done:'Done',foot:'Promises of God'},
  memo:{title:'Memorise',sub:'See the reference, say the promise out loud, then check. A few minutes a day builds a streak.',from:'Practise from',saved:n=>`Saved (${n})`,all:'All promises',week:'This week’s',show:'Show the promise',again:'Again',got:'I knew it',of:(a,b)=>`${a} of ${b}`,done:'Nice work',doneS:(k,n)=>`You knew ${k} of ${n}.`,round:'Another round',streak:n=>`${n}-day streak`,noStreak:'Start a streak today',tapHint:'Tap to check'},
  stats:{title:'Numbers',sub:'The 262 promises on this map, counted.',mapped:'promises mapped',books:'books of the Bible',themes:'themes',xrefs:'cross-references',ot:'Old Testament',nt:'New Testament',bySec:'By section of the Bible',byBook:'Books with the most promises',byTheme:'By theme',note:'A promise with more than one theme counts once in each. Tap any bar to see its promises.',bookK:'Book'},
  more:{explore:'Explore',list:'List view',listS:'Every promise in one simple list',stats:'Numbers',statsS:'Charts by book, section and theme',memo:'Memorise',memoS:'Flashcards and a daily streak',settings:'Settings',help:'Help',tour:'Map guide',tourS:'A quick tour of the map',install:'Add to home screen',installS:'Opens like an app and works offline',installed:'Already on your home screen',fb:'Send feedback',fbS:'Report a wrong verse or suggest an idea',ver:'Bible text: World English Bible and King James Version (public domain); 和合本 Chinese Union Version (public domain).'},
@@ -2113,7 +2118,7 @@ zh:{tabs:{map:'地图',today:'今日',feel:'心情',saved:'收藏',more:'更多'
  moodSub:n=>`${n} 条应许，最常用的排在前面`,
  showCtx:'显示上下文',hideCtx:'隐藏上下文',loading:'加载中…',ctxFail:'无法加载经文，请检查网络后重试。',verseWait:'正在加载经文全文…',verseOff:'首次查看经文全文需要联网。',
  onMap:'在地图上查看',report:'报告错误',readOn:'在 Bible Gateway 阅读',linkCopied:'链接已复制',trName:{web:'World English Bible',kjv:'King James Version',cuv:'和合本（繁体）'},
- img:{title:'制作图片',size:'尺寸',square:'方形',story:'快拍',style:'样式',styles:['夜色','浅色','彩色','纸张'],text:'文字',full:'经文全文',short:'简述',save:'保存图片',share:'分享',saved:'图片已保存',foot:'神的应许'},
+ img:{title:'制作图片',size:'尺寸',square:'方形',story:'快拍',style:'样式',styles:['夜色','浅色','彩色','纸张'],text:'文字',full:'经文全文',short:'简述',save:'保存图片',share:'分享',saved:'图片已保存',hold:'长按图片，然后选择“存储到照片”或“分享”。',done:'完成',foot:'神的应许'},
  memo:{title:'背诵',sub:'先看经文出处，大声说出应许，再翻开核对。每天几分钟，连续打卡。',from:'背诵范围',saved:n=>`收藏（${n}）`,all:'全部应许',week:'本周应许',show:'显示应许',again:'再来',got:'我记得',of:(a,b)=>`${a} / ${b}`,done:'做得好',doneS:(k,n)=>`${n} 条中你记得 ${k} 条。`,round:'再来一轮',streak:n=>`连续 ${n} 天`,noStreak:'今天开始打卡',tapHint:'点按核对'},
  stats:{title:'数据',sub:'本图收录的 262 条应许统计。',mapped:'条收录的应许',books:'卷书',themes:'个主题',xrefs:'条交叉引用',ot:'旧约',nt:'新约',bySec:'按圣经类别',byBook:'应许最多的书卷',byTheme:'按主题',note:'有多个主题的应许在每个主题中各计一次。点按任一条形可查看其中的应许。',bookK:'书卷'},
  more:{explore:'探索',list:'列表视图',listS:'用简单列表查看全部应许',stats:'数据',statsS:'按书卷、类别和主题的图表',memo:'背诵',memoS:'记忆卡片与每日打卡',settings:'设置',help:'帮助',tour:'地图指南',tourS:'快速了解地图',install:'添加到主屏幕',installS:'像应用一样打开，可离线使用',installed:'已在主屏幕上',fb:'发送反馈',fbS:'报告经文错误或提出建议',ver:'经文：World English Bible、King James Version（公有领域）；和合本（公有领域）。'},
@@ -2209,6 +2214,11 @@ promiseHTML=function(n){
   ${n.xr.length?`<h3>${T.xrefs}</h3><div class="group xrow">${[...n.xr].sort((a,b)=>a.ord-b.ord).map(row).join('')}</div>`:''}
   ${kin.length?`<h3>${esc(T.alsoIn(bookL(book(n.id))))}</h3><div class="group">${kin.map(row).join('')}</div>`:''}
   <div class="links"><a href="${gw(n.id)}" target="_blank" rel="noopener">${ICON.book}${T.readOn}</a>${HASFB?`<a href="${mailto(T.fbSubj(n.id),T.fbBody(n.id,n.text))}">${ICON.flag}${T.report}</a>`:''}</div>`};
+// temporary: screen numbers in the home-screen app, to fix the strip under the tab bar
+function scrInfo(){const pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(pr);
+  const cs=getComputedStyle(pr),sa=['Top','Right','Bottom','Left'].map(k=>parseFloat(cs['padding'+k])).join('/');pr.remove();
+  const t=$('tabs').getBoundingClientRect(),vv=window.visualViewport;
+  return `Screen check · ih ${innerHeight} · sh ${screen.height} · ch ${document.documentElement.clientHeight} · vv ${vv?Math.round(vv.height):'-'} · safe ${sa} · tabs ${Math.round(t.top)}–${Math.round(t.bottom)} · gap ${getComputedStyle(document.documentElement).getPropertyValue('--sbgap')||'0'} · ${navigator.standalone?'ios-sa':'sa'}`}
 let ctxOpen=false;
 // remember the list a promise was opened from, so Earlier / Later walks that list
 let PLIST=null;
@@ -2339,7 +2349,7 @@ function moreHTML(){const M=T.more;return `<h1 class="pageh">${T.tabT.more}</h1>
   <h3>${M.settings}</h3><div id="popSlot"></div>
   <h3>${M.help}</h3><div class="lgroup">${lrow('tour',ICON.help,'#007aff',M.tour,M.tourS)}${lrow('install',ICON.install,'#5e5ce6',M.install,standalone()?M.installed:M.installS)}${HASFB?lrow('',ICON.mail,'#ff3b30',M.fb,M.fbS,mailto(T.fbSubj2)):''}</div>
   <h3>${T.data.h}</h3><div class="lgroup">${lrow('data',ICON.lock,'#8e8e93',T.data.row,T.data.rowS)}</div>
-  <p class="note">${T.note}</p><p class="note">${M.ver}</p>`}
+  <p class="note">${T.note}</p><p class="note">${M.ver}</p>${standalone()?`<p class="note" id="scrInfo">${scrInfo()}</p>`:''}`}
 function mountPop(on){const slot=$('popSlot');if(on&&slot){pop.classList.remove('on');pop.classList.add('inl');slot.appendChild(pop)}else if(pop.classList.contains('inl')){pop.classList.remove('inl');document.body.appendChild(pop)}}
 
 // ---------- leaving list view ----------
@@ -2381,13 +2391,22 @@ async function imgModal(n){const v=await verseAsync(n).catch(()=>null),I=T.img;
    ${v?`<div class="lbl">${I.text}</div><div class="mseg" id="imTx"><button data-v="1">${I.full}</button><button data-v="0">${I.short}</button></div>`:''}
    <div class="lbl">${I.style}</div><div class="sw2" id="imSt">${sty.map((c,i)=>`<button data-v="${i}" aria-label="${I.styles[i]}" title="${I.styles[i]}" style="background:${c}"></button>`).join('')}</div>
    <div class="two" style="margin-top:12px"><button class="btnw" id="imSave">${ICON.install}${I.save}</button><button class="btnw pri" id="imShare">${ICON.share}${I.share}</button></div>`);
-  const sync=()=>{for(const b of $('imSz').children)b.setAttribute('aria-pressed',b.dataset.v===IMG.size);if($('imTx'))for(const b of $('imTx').children)b.setAttribute('aria-pressed',b.dataset.v===(IMG.full?'1':'0'));for(const b of $('imSt').children)b.setAttribute('aria-pressed',+b.dataset.v===IMG.style);drawImg(n,v)};
+  const sync=()=>{for(const b of $('imSz').children)b.setAttribute('aria-pressed',b.dataset.v===IMG.size);if($('imTx'))for(const b of $('imTx').children)b.setAttribute('aria-pressed',b.dataset.v===(IMG.full?'1':'0'));for(const b of $('imSt').children)b.setAttribute('aria-pressed',+b.dataset.v===IMG.style);drawImg(n,v);prep()};
   $('imSz').onclick=e=>{const b=e.target.closest('button');if(b){IMG.size=b.dataset.v;sync()}};if($('imTx'))$('imTx').onclick=e=>{const b=e.target.closest('button');if(b){IMG.full=b.dataset.v==='1';sync()}};
   $('imSt').onclick=e=>{const b=e.target.closest('button');if(b){IMG.style=+b.dataset.v;sync()}};
-  const blob=()=>new Promise(r=>$('imgC').toBlob(r,'image/png')),fname=`${n.id.replace(/[^\w]+/g,'-')}.png`;
-  $('imSave').onclick=async()=>{const b=await blob(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(I.saved,true)};
-  $('imShare').onclick=async()=>{const b=await blob(),f=new File([b],fname,{type:'image/png'});
-    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:n.label})}catch(e){}}else $('imSave').click()};
+  // the file is made ahead of the tap: iPhone only allows sharing straight from a tap,
+  // and waiting for the picture to be encoded inside the tap made sharing silently fail
+  const fname=`${n.id.replace(/[^\w]+/g,'-')}.png`;let FILE=null,seq=0;
+  const prep=()=>{const k=++seq,sb=$('imShare');FILE=null;sb.disabled=true;sb.style.opacity=.5;$('imgC').toBlob(b=>{if(k!==seq)return;if(b)FILE=new File([b],fname,{type:'image/png'});sb.disabled=false;sb.style.opacity=''},'image/png')};
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const hold=()=>{const o=document.createElement('div');o.className='imghold';o.innerHTML=`<img alt="${esc(n.label)}" src="${$('imgC').toDataURL('image/png')}"><p>${I.hold}</p><button class="btnw pri">${I.done}</button>`;
+    o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)};
+  $('imSave').onclick=()=>{if(ios||standalone()){hold();return}
+    const go=f=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(I.saved,true)};
+    if(FILE)go(FILE);else $('imgC').toBlob(b=>b&&go(b),'image/png')};
+  $('imShare').onclick=()=>{const f=FILE;
+    if(f&&navigator.canShare?.({files:[f]}))navigator.share({files:[f],title:n.label}).catch(e=>{if(e.name!=='AbortError')hold()});
+    else hold()};
   sync()}
 function drawImg(n,v){const c=$('imgC'),W2=1080,H2=IMG.size==='st'?1920:1080;c.width=W2;c.height=H2;const g=c.getContext('2d'),tc=PAL.dark[n.cn],st=IMG.style,zh=zhNow();
   const ink=st===0||st===2?'#ffffff':'#1d1b17',sub=st===0?'rgba(235,235,245,.62)':st===2?'rgba(255,255,255,.82)':'rgba(40,36,30,.6)';
