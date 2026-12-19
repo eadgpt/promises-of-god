@@ -1540,7 +1540,7 @@ function setView(v,quiet){if(v===vmode)return;const was=vmode;if(v==='list')preL
   for(const b of $('vseg').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(!quiet)toast(v==='arc'?T.vArc:v==='list'?T.vList:T.vWeb);
   if(v==='list'||was==='list'){if(view==='overview'||view==='browse'){stack=[];show(rootView())}else show(view,argOf())}
   else if(view==='overview'&&!quiet){counted=true;show('overview')}else if(view==='promise'||view==='hub')show(view,sel);else if(view==='group')show('group',filter.slice(2));
-  if(!pageMode()&&!side()&&tab==='map')setSheet(view==='overview'?'peek':sheetState==='peek'?'half':sheetState);
+  if(!pageMode()&&!side()&&tab==='map')setSheet(view==='overview'?(sheetState==='mini'?'mini':'peek'):sheetState==='peek'||sheetState==='mini'?'half':sheetState);
   dirty=true;if(v==='arc'&&!quiet)rotHint();else hideRot()}
 $('vseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;hideTip();hideArcInfo();if(b.dataset.v===vmode){if(vmode!=='list')ann&&!ann.out?endAnn():showAnn();return}setView(b.dataset.v);showAnn()};
 
@@ -1728,18 +1728,18 @@ $('zin').onclick=()=>zoomBy(.78);$('zout').onclick=()=>zoomBy(1.28);
 // ---------- bottom sheet ----------
 let sheetState='peek';
 function peekH(){const el=$('panel').querySelector('[data-peek]');if(!el)return 190;return Math.min(H*.45,el.offsetTop+el.offsetHeight+16)}
-function sheetPx(st){const nb=nav.getBoundingClientRect().height,tb=$('tabs').offsetHeight;if(pageMode())return H-nb-tb;return st==='full'?H-nb-tb-6:st==='half'?Math.max(peekH(),H*.52):peekH()}
+function sheetPx(st){const nb=nav.getBoundingClientRect().height,tb=$('tabs').offsetHeight;if(pageMode())return H-nb-tb;if(st==='mini')return 30;return st==='full'?H-nb-tb-6:st==='half'?Math.max(peekH(),H*.52):peekH()}
 function setSheet(st,quiet){sheetState=st;if(side()){root.style.setProperty('--sheet','0px');return}
   const h=Math.round(sheetPx(st));curH=h;sheet.style.height=h+'px';root.style.setProperty('--sheet',h+'px')}
 let curH=0;
-{const g=$('grab'),cyc=()=>setSheet(sheetState==='peek'?'half':sheetState==='half'?'full':'peek');
+{const g=$('grab'),cyc=()=>setSheet(sheetState==='mini'?'peek':sheetState==='peek'?'half':sheetState==='half'?'full':'peek');
   let y0=0,h0=0,ly=0,lt=0,vy=0,mode=null,mouse=false;
   const begin=y=>{y0=ly=y;lt=performance.now();vy=0;h0=sheet.getBoundingClientRect().height;sheet.classList.add('drag')};
-  const move=y=>{const now=performance.now();vy=(ly-y)/Math.max(1,now-lt);ly=y;lt=now;const h=Math.max(110,Math.min(sheetPx('full'),h0+y0-y));sheet.style.height=h+'px';root.style.setProperty('--sheet',h+'px')};
-  const end=()=>{sheet.classList.remove('drag');const h=sheet.getBoundingClientRect().height,c=['peek','half','full'].map(k=>[k,sheetPx(k)]);
-    let best=c.reduce((a,b)=>Math.abs(b[1]-h)<Math.abs(a[1]-h)?b:a)[0];const i=['peek','half','full'].indexOf(best);
-    if(vy>.5)best=['peek','half','full'][Math.min(2,c.findIndex(x=>x[1]>h+4)>-1?c.findIndex(x=>x[1]>h+4):2)];
-    else if(vy<-.5){const lo=c.filter(x=>x[1]<h-4);best=lo.length?lo[lo.length-1][0]:'peek'}
+  const move=y=>{const now=performance.now();vy=(ly-y)/Math.max(1,now-lt);ly=y;lt=now;const h=Math.max(30,Math.min(sheetPx('full'),h0+y0-y));sheet.style.height=h+'px';root.style.setProperty('--sheet',h+'px')};
+  const end=()=>{sheet.classList.remove('drag');const h=sheet.getBoundingClientRect().height,c=['mini','peek','half','full'].map(k=>[k,sheetPx(k)]);
+    let best=c.reduce((a,b)=>Math.abs(b[1]-h)<Math.abs(a[1]-h)?b:a)[0];const i=['mini','peek','half','full'].indexOf(best);
+    if(vy>.5)best=['mini','peek','half','full'][Math.min(3,c.findIndex(x=>x[1]>h+4)>-1?c.findIndex(x=>x[1]>h+4):3)];
+    else if(vy<-.5){const lo=c.filter(x=>x[1]<h-4);best=lo.length?lo[lo.length-1][0]:'mini'}
     setSheet(best)};
   // mouse / pen: drag the handle
   g.addEventListener('pointerdown',e=>{if(side()||e.pointerType==='touch')return;mouse=true;g.setPointerCapture(e.pointerId);begin(e.clientY)});
@@ -1819,7 +1819,7 @@ function show(v,n){
   else if(v==='browse'){sel=null;panel.innerHTML=`<div class="view">${listHTML(T.bibleOrder,T.allP(P.length),P)}</div>`}
   else if(v==='search'){sel=null;const m=P.filter(x=>x.match);panel.innerHTML=`<div class="view">${listHTML(T.searchK,T.results(m.length),m)}</div>`}
   panel.scrollTop=0;dirty=true;
-  if(v==='overview')setSheet('peek');else if(sheetState==='peek')setSheet('half');else setSheet(sheetState);
+  if(v==='overview')setSheet(sheetState==='mini'?'mini':'peek');else if(sheetState==='peek'||sheetState==='mini')setSheet('half');else setSheet(sheetState);
   requestAnimationFrame(()=>setSheet(sheetState));
 }
 function countUp(){if(counted||!S.anim)return;counted=true;const el=$('bigN'),t0=performance.now();
@@ -2229,7 +2229,7 @@ function setTab(t){if(t===tab){stack=[];if(t==='map'){if(vmode==='list'){exitLis
   if(tab==='map')Object.assign(mapState,{v:view,n:argOf(),stack});
   tab=t;root.dataset.tab=t;for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.tab===t);
   setTitle();
-  if(t==='map'){stack=mapState.stack||[];let v=mapState.v;if(PAGES.includes(v)||(v==='search'&&!query))v=rootView();show(v,mapState.n);if(!side())setSheet(view==='overview'?'peek':'half')}
+  if(t==='map'){stack=mapState.stack||[];let v=mapState.v;if(PAGES.includes(v)||(v==='search'&&!query))v=rootView();show(v,mapState.n);if(!side())setSheet(view==='overview'?(sheetState==='mini'?'mini':'peek'):'half')}
   else{stack=[];show(t)}
   if(t==='today'){S.seen=DAY();save()}updDot();dirty=true}
 function setTitle(){document.querySelector('.ttl h1').textContent=T.title}
@@ -2398,9 +2398,9 @@ show=function(v,n){if(v!=='more')mountPop(false);if(v!=='promise')ctxOpen=false;
     panel.innerHTML=`<div class="view">${h}</div>`;panel.scrollTop=0;if(v==='more')mountPop(true);if(v==='memo')renderMemo();dirty=true;sizeSheet();return}
   if(v==='search'){view='search';sel=null;curArg=null;const m=P.filter(x=>x.match).sort((a,b)=>a.ord-b.ord),r=P.filter(x=>x.rel).sort((a,b)=>b.relS-a.relS||a.ord-b.ord);
     panel.innerHTML=`<div class="view"><div class="kicker">${T.searchK}</div><h2 data-peek>${m.length||!r.length?T.results(m.length):esc(T.related(q.value.trim()))}</h2>${m.length?`<div class="group">${m.map(row).join('')}</div>`:(r.length?'':`<div class="group"><div class="row"><span><small>${T.none}</small></span></div></div>`)}${r.length?`<h3>${m.length?esc(T.related(q.value.trim()))+' · ':''}${r.length} ${T.promises}</h3><div class="group">${r.map(row).join('')}</div>`:''}</div>`;
-    panel.scrollTop=0;dirty=true;if(pageMode())setSheet('full');else if(sheetState==='peek')setSheet('half');return}
+    panel.scrollTop=0;dirty=true;if(pageMode())setSheet('full');else if(sheetState==='peek'||sheetState==='mini')setSheet('half');return}
   curArg=null;show0(v,n);if(v==='promise'&&n)fillVerse(n);if(v==='browse'&&vmode==='list'){groupBooks();if(!stack.length){const bk=panel.querySelector('#back');if(bk)bk.outerHTML=listBar();else panel.firstElementChild?.insertAdjacentHTML('afterbegin',listBar())}}sizeSheet()};
-function sizeSheet(){if(pageMode())setSheet('full');else if(tab==='map'&&view==='overview')setSheet('peek')}
+function sizeSheet(){if(pageMode())setSheet('full');else if(tab==='map'&&view==='overview'&&sheetState!=='mini')setSheet('peek')}
 function groupBooks(){const g=panel.querySelector('.group');if(!g||!asc)return;let last='';for(const r of [...g.children]){const n=byId[r.dataset.id];if(!n)continue;const b=book(n.id);if(b!==last){last=b;r.insertAdjacentHTML('beforebegin',`<div class="bookh">${esc(bookL(b))}</div>`)}}}
 
 // ---------- panel clicks for new bits (capture, before the old handler) ----------
