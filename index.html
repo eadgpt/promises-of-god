@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-ui="dark">
+<html lang="en" data-ui="dark" data-tab="map">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,6 +13,14 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c1c1e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Promises">
 <meta name="claude:search" content="An interactive 3D neural-network style mind map of the promises God makes in the Bible, each glowing node a promise with its verse reference, clustered around colour-coded themes such as salvation, peace, provision and protection. Rotate it 360 degrees, zoom, search, filter by theme, or step through the promises in Bible order from Genesis to Revelation. iOS-style interface with frosted bars, a bottom sheet, light and dark modes and a guided help tour. Like a knowledge graph or Obsidian graph view of scripture.">
 <style>
 :root{--blue:#0a84ff;--sheet:200px;--pw:0px;--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.4,.64,1)}
@@ -393,6 +401,278 @@ h2{margin:0 0 3px;font-size:21px;font-weight:700;letter-spacing:-.4px;line-heigh
 #tip.swap{animation:tipIn .35s var(--ease)}
 @keyframes tipIn{from{opacity:.2;transform:translateY(6px) scale(.97)}}
 
+
+/* ================= v2: tabs, pages, new features ================= */
+:root{--tabh:0px;--z:1;--serif:ui-serif,"New York","Iowan Old Style",Georgia,"Songti SC","STSong",serif}
+#panel{zoom:var(--z)}
+#tabs{position:fixed;z-index:21;left:0;right:0;bottom:0;display:flex;padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));border-top:.5px solid var(--sep);transition:transform .45s var(--ease),opacity .3s}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:54px;font-size:11px;font-weight:500;color:var(--ink2);position:relative;letter-spacing:.1px}
+#tabs button svg.i{width:26px;height:26px;stroke-width:1.6}
+#tabs button[aria-selected=true]{color:var(--blue)}
+#tabs button[aria-selected=true] svg.i{stroke-width:2.1}
+#tabs .dot{position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px var(--glass);display:none}
+#tabs .dot.on{display:block;animation:chipIn .4s var(--spring)}
+:root.imm #tabs{transform:translateY(105%);opacity:0;pointer-events:none}
+@media (pointer:coarse){#zin,#zout{display:none}}
+
+/* phone portrait: tabs at the bottom, other tabs are full pages */
+@media not all and (orientation:landscape) and (min-width:640px){
+  #sheet{bottom:var(--tabh)}
+  #ctrls{bottom:calc(var(--sheet) + var(--tabh) + 12px)}
+  #rot{bottom:calc(var(--sheet) + var(--tabh) + 66px)}
+  :root:not([data-tab=map]) #sheet,:root[data-view=list] #sheet{border-radius:0;box-shadow:none;border-top:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root:not([data-tab=map]) #grab,:root[data-view=list] #grab{display:none}
+  :root:not([data-tab=map]) :is(#ctrls,#cap,#annBar,#rot,#aInfo,canvas),:root[data-view=list] :is(#ctrls,#cap,#annBar,#rot,#aInfo,canvas){visibility:hidden!important;pointer-events:none!important}
+  :root:not([data-tab=map]) #panel,:root[data-view=list] #panel{padding-top:14px}
+  :root:not([data-tab=map]) .prow{display:none}
+  :root:not([data-tab=map]) #sub,:root:not([data-tab=map]) #helpBtn{display:none}
+  :root[data-view=list][data-tab=map] #helpBtn{display:none}
+}
+/* side panel layouts: tabs sit on top of the panel */
+@media (orientation:landscape) and (min-width:640px){
+  #tabs{left:auto;right:max(8px,env(safe-area-inset-right));top:calc(var(--navh,90px) + 8px);bottom:auto;width:var(--pw);border-radius:14px;border:.5px solid var(--sep);box-shadow:var(--shadow);padding:3px;gap:2px;transition:transform .5s var(--ease),opacity .35s,left .3s,width .3s}
+  #tabs button{height:44px;border-radius:11px;font-size:11px}
+  #tabs button svg.i{width:20px;height:20px}
+  #tabs button[aria-selected=true]{background:var(--fill)}
+  #tabs .dot{top:4px}
+  #sheet{top:calc(var(--navh,90px) + 62px)}
+  #phandle{top:calc(50% + var(--navh,52px)/2)}
+  :root.nopanel #tabs{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+  :root.imm #tabs{transform:translateX(calc(100% + 24px))}
+  :root[data-view=list] #sheet,:root[data-view=list] #tabs{left:max(8px,env(safe-area-inset-left));width:auto}
+  :root[data-view=list] #panel>.view{max-width:720px;margin:0 auto}
+  :root[data-view=list] :is(canvas,#ctrls,#annBar,#cap,#phandle,#panBtn,#aInfo,#rot){visibility:hidden!important;pointer-events:none!important}
+  :root[data-view=list] #tabs button{flex-direction:row;gap:7px;font-size:13px}
+}
+
+/* modal */
+#modal{position:fixed;inset:0;z-index:70;display:none}
+#modal.on{display:block}
+#modal .mback{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0}}
+#modal .mcard{position:absolute;left:0;right:0;bottom:0;max-height:92dvh;display:flex;flex-direction:column;border-radius:16px 16px 0 0;background:var(--bg);box-shadow:var(--shadow);animation:sheetUp .4s var(--ease);padding-bottom:env(safe-area-inset-bottom)}
+@keyframes sheetUp{from{transform:translateY(40%);opacity:0}}
+@media (min-width:640px){#modal .mcard{left:50%;top:50%;bottom:auto;width:min(460px,calc(100vw - 32px));transform:translate(-50%,-50%);border-radius:18px;animation:popIn .35s var(--spring)}}
+@keyframes popIn{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.mhead b{font-size:17px;font-weight:700}
+#mX{width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--ink2)}
+#mX svg{width:14px;height:14px;stroke-width:2.4}
+.mbody{overflow-y:auto;padding:0 16px 16px;zoom:var(--z)}
+
+/* shared bits */
+.serif{font-family:var(--serif)}
+.vq{margin:4px 0 10px;padding:12px 14px 10px;border-radius:12px;background:var(--card);position:relative}
+.vq p{margin:0;font-family:var(--serif);font-size:17.5px;line-height:1.5;letter-spacing:.05px}
+.vq .tr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--ink2)}
+.vq .tr button{color:var(--blue);font-size:13px;font-weight:500;padding:4px 0}
+.vq .wait{color:var(--ink3);font-family:inherit;font-size:14px}
+.ctx{margin-top:8px;padding-top:8px;border-top:.5px solid var(--sep);font-family:var(--serif);font-size:15px;line-height:1.5;color:var(--ink2)}
+.ctx sup{font-family:-apple-system,system-ui,sans-serif;font-size:10px;font-weight:600;color:var(--ink3);margin-right:3px}
+.ctx mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--ink);border-radius:4px;padding:0 2px}
+.pshort{font-size:14px;color:var(--ink2);margin:0 0 4px}
+.pshort b{font-weight:600;color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-right:6px}
+.acts5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:2px 0 8px}
+.acts5 button,.acts5 a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;border-radius:12px;background:var(--card);color:var(--blue);font-size:12px;font-weight:600;text-decoration:none}
+.acts5 svg.i{width:22px;height:22px}
+.acts5 .on{color:#ff375f}
+.acts5 .on svg.i{fill:#ff375f;stroke:#ff375f}
+.btnw{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:12px;background:var(--card);color:var(--blue);font-weight:600;font-size:15px;margin-top:8px}
+.btnw.pri{background:var(--blue);color:#fff}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;margin:14px 0 4px;font-size:13px}
+.links a,.links button{color:var(--ink2);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.links svg.i{width:15px;height:15px}
+.pageh{margin:0 0 2px;font-size:26px;font-weight:700;letter-spacing:-.5px}
+.lede{font-size:15px;color:var(--ink2);margin:0 0 14px;line-height:1.4}
+
+/* today */
+.today{padding:18px 16px 14px;border-radius:18px;background:var(--card);position:relative;overflow:hidden;margin-bottom:10px}
+.today::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--tc) 0%,transparent 70%);opacity:.28}
+.today .k{font-size:12.5px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:6px;position:relative}
+.today .k i{width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.today h2{font-size:24px;margin:6px 0 8px;position:relative}
+.today .vt{font-family:var(--serif);font-size:20px;line-height:1.45;margin:0 0 10px;position:relative}
+.today .sh{font-size:14px;color:var(--ink2);margin:0 0 12px;position:relative}
+.today .acts5{position:relative}
+.today .acts5 button,.today .acts5 a{background:var(--fill)}
+.mini{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);width:100%;text-align:left;margin-bottom:8px}
+.mini .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.mini .ic svg.i{width:21px;height:21px}
+.mini span{flex:1;display:flex;flex-direction:column}
+.mini b{font-size:15px;font-weight:600}
+.mini small{font-size:13px;color:var(--ink2)}
+.mini>svg.i{color:var(--ink3);width:14px;height:14px;stroke-width:2.4}
+
+/* feel */
+.moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mood{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;border-radius:14px;background:var(--card);text-align:left;font-size:15px;font-weight:600;line-height:1.2;animation:fadeUp .4s var(--ease) both;animation-delay:calc(var(--d,0)*22ms)}
+.mood .em{font-size:24px;line-height:1;flex:none;width:30px;text-align:center}
+.mood:hover{background:var(--card2)}
+@media (min-width:900px){.moods{gap:6px}.mood{min-height:48px;font-size:14px}.mood .em{font-size:20px}}
+
+/* saved hearts in rows */
+.row .hrt{width:15px;height:15px;fill:#ff375f;stroke:#ff375f;flex:none}
+
+/* memorise */
+.flash{min-height:230px;border-radius:18px;background:var(--card);padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;position:relative;margin:6px 0 10px}
+.flash .k{font-size:12.5px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.flash .k i{width:8px;height:8px;border-radius:50%}
+.flash h2{font-size:28px;margin:0}
+.flash p{margin:0;font-family:var(--serif);font-size:19px;line-height:1.45;animation:fadeUp .35s var(--ease)}
+.flash .hint{font-size:13px;color:var(--ink3)}
+.prog{height:4px;border-radius:2px;background:var(--fill);overflow:hidden;margin:4px 0 2px}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:2px;transition:width .4s var(--ease)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two .btnw{margin:0}
+.streak{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:14px;background:color-mix(in srgb,#ff9f0a 18%,transparent);color:#ff9f0a;font-weight:600;font-size:14px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.pills button{height:32px;padding:0 13px;border-radius:16px;background:var(--fill);font-size:14px;font-weight:500}
+.pills button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.kpis div{background:var(--card);border-radius:14px;padding:10px 12px}
+.kpis b{display:block;font-size:24px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--ink2)}
+.split{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.split i{display:block;height:100%}
+.splitL{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.splitL b{color:var(--ink);font-weight:600}
+.bars{background:var(--card);border-radius:12px;padding:6px 0}
+.sbar{width:100%;display:grid;grid-template-columns:minmax(0,40%) 1fr 34px;align-items:center;gap:8px;min-height:32px;padding:2px 12px;text-align:left;font-size:13.5px}
+.sbar:hover{background:var(--fill)}
+.sbar .lb{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sbar .lb i{width:8px;height:8px;border-radius:50%;flex:none}
+.sbar .tr2{height:10px;border-radius:0 4px 4px 0;background:var(--fill)}
+.sbar .tr2 i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--bc,var(--blue));transform-origin:left;animation:barIn .8s var(--ease) both;animation-delay:calc(var(--d,0)*25ms)}
+.sbar em{font-style:normal;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* more */
+.lgroup{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:4px}
+.lrow{width:100%;display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 12px;text-align:left;position:relative;color:var(--ink);text-decoration:none}
+.lrow+.lrow::before{content:"";position:absolute;left:54px;right:0;top:0;border-top:.5px solid var(--sep)}
+.lrow:hover{background:var(--fill)}
+.lrow .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.lrow .ic svg.i{width:18px;height:18px;stroke-width:2}
+.lrow span{flex:1;display:flex;flex-direction:column}
+.lrow b{font-weight:500;font-size:15.5px}
+.lrow small{font-size:13px;color:var(--ink2)}
+.lrow>svg.i{color:var(--ink3);width:14px;height:14px;stroke-width:2.4}
+#pop.inl{position:static;transform:none;opacity:1;pointer-events:auto;width:auto;box-shadow:none;border:0;border-radius:12px;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;transition:none;padding:4px 0}
+#pop .seg4{grid-template-columns:repeat(4,1fr)!important}
+#pop .seg4::before{width:calc((100% - 4px)/4)!important}
+#pop .seg4 button{font-weight:600}
+.trrow[hidden]{display:none}
+.bookh{position:sticky;top:-1px;z-index:2;margin:12px -2px 4px;padding:4px 6px;font-size:13px;font-weight:600;color:var(--ink2);background:var(--bg);border-radius:6px}
+:root[data-tab=map]:not([data-view=list]) .bookh{background:transparent;position:static}
+.steps{margin:4px 0 0;padding-left:22px;font-size:15px;line-height:1.6}
+canvas.imgprev{position:static;inset:auto;width:auto;height:auto;cursor:default;touch-action:auto;display:block;margin:0 auto 10px;max-width:100%;max-height:46dvh;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.sw2{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
+.sw2 button{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--sep)}
+.sw2 button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 2px 4px}
+.mseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.mseg button{height:32px;border-radius:7px;font-size:14px;font-weight:500}
+.mseg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+@media (min-width:900px) and (min-height:501px){
+  .acts5 button,.acts5 a{height:50px;font-size:11.5px}
+  .acts5 svg.i{width:19px;height:19px}
+  .vq p{font-size:16px}
+  .pageh{font-size:22px}
+  .today h2{font-size:21px}.today .vt{font-size:17.5px}
+  .lrow{min-height:42px}.lrow b{font-size:14.5px}
+  .btnw{height:38px;font-size:14px}
+}
+
+.dnote{display:flex;align-items:center;gap:8px;width:100%;margin:14px 0 4px;padding:10px 12px;border-radius:12px;background:transparent;color:var(--ink2);font-size:13px;text-align:left}
+.dnote .i{width:16px;height:16px;flex:none}
+.dnote span{text-decoration:underline;text-decoration-color:var(--ink3);text-underline-offset:3px}
+.dsec{background:var(--card2,var(--fill));border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.dsec b{display:block;font-size:14px;margin-bottom:3px}
+.dsec p{margin:0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.dsec ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.btnw.warn{color:#ff3b30}
+.trlist{margin:0 12px 6px;background:var(--fill);border-radius:10px;overflow:hidden}
+.trlist button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;text-align:left;color:var(--ink);border-top:.5px solid var(--sep)}
+.trlist button:first-child{border-top:0}
+.trlist button span{flex:1;min-width:0}
+.trlist button b{display:block;font-size:14px;font-weight:600}
+.trlist button small{display:block;font-size:12px;color:var(--ink2)}
+.trlist .ck{width:18px;height:18px;flex:none;color:var(--blue);opacity:0}
+.trlist button[aria-pressed=true] .ck{opacity:1}
+
+/* ================= compact pass ================= */
+/* overview: browse + today as one list */
+.ovq{background:var(--card);border-radius:12px;overflow:hidden;margin:0 0 4px}
+.ovq .cta{height:40px;border-radius:0;background:none;color:var(--ink);font-weight:500;font-size:14.5px;padding:0 12px;gap:10px}
+.ovq .cta>svg.i:first-child{width:26px;height:26px;padding:5px;border-radius:7px;background:var(--blue);color:#fff;stroke-width:2.2;flex:none}
+.ovq .cta>svg.i:last-child{color:var(--ink3);width:14px;height:14px;stroke-width:2.4}
+.ovq .cta:hover,.ovq .mini:hover{background:var(--fill)}
+.ovq .mini{margin:0;border-radius:0;background:none;padding:7px 12px;gap:10px;position:relative}
+.ovq .mini::before{content:"";position:absolute;left:48px;right:0;top:0;border-top:.5px solid var(--sep)}
+.ovq .mini .ic{width:26px;height:26px;border-radius:7px}
+.ovq .mini .ic svg.i{width:16px;height:16px}
+.ovq .mini b{font-size:14px;font-weight:500}
+.ovq .mini small{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.hero{padding:0 2px 8px;gap:9px}
+.hero .big{font-size:24px!important;letter-spacing:-.6px}
+.hero b{font-size:13px!important}
+.hero span{font-size:11.5px!important}
+.gh{margin:8px 0 2px}
+.ghb{min-height:28px}
+
+/* pages: tighter type and controls */
+.pageh{font-size:23px;margin-bottom:0}
+.lede{font-size:14px;margin-bottom:10px}
+.today{padding:14px 14px 12px;border-radius:16px;margin-bottom:8px}
+.today h2{font-size:20px;margin:4px 0 6px}
+.today .vt{font-size:17.5px;line-height:1.45;margin-bottom:8px}
+.today .sh{font-size:13.5px;margin-bottom:10px}
+.acts5{gap:5px;margin:2px 0 6px}
+.acts5 button,.acts5 a{height:46px;border-radius:10px;font-size:11px;gap:2px}
+.acts5 svg.i{width:19px;height:19px}
+.btnw{height:40px;font-size:14.5px;border-radius:11px;margin-top:6px}
+.mini{padding:9px 12px;border-radius:12px;margin-bottom:6px;gap:10px}
+.mini .ic{width:30px;height:30px;border-radius:8px}
+.mini .ic svg.i{width:18px;height:18px}
+.mini b{font-size:14.5px}.mini small{font-size:12.5px}
+.vq{padding:10px 12px 8px}
+.vq p{font-size:16.5px}
+.mood{min-height:46px;padding:6px 10px;border-radius:12px;font-size:14.5px;gap:8px}
+.mood .em{font-size:20px;width:24px}
+.moods{gap:6px}
+.lrow{min-height:44px}
+.lrow b{font-size:15px}
+.flash{min-height:190px;padding:18px 16px}
+.flash h2{font-size:24px}.flash p{font-size:17.5px}
+.kpis b{font-size:21px}
+.note{font-size:12px}
+
+/* phone tab bar: slimmer */
+#tabs button{height:48px;font-size:10.5px}
+#tabs button svg.i{width:22px;height:22px}
+#tabs .dot{top:5px;width:8px;height:8px}
+
+/* side layouts: tabs become the panel's own header, one card */
+@media (orientation:landscape) and (min-width:640px){
+  #tabs{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0;box-shadow:none;border-radius:14px 14px 0 0;padding:6px 6px 5px;gap:2px;border-bottom:.5px solid var(--sep)}
+  #tabs button{height:30px;flex-direction:row;gap:5px;border-radius:8px;font-size:12px;font-weight:500}
+  #tabs button svg.i{width:16px;height:16px}
+  #tabs .dot{top:3px;left:auto;right:3px;width:7px;height:7px}
+  #sheet{top:calc(var(--navh,90px) + 8px);padding-top:41px}
+  :root[data-view=list] #tabs{border-bottom:.5px solid var(--sep)}
+  :root[data-view=list] #tabs button{font-size:13px}
+}
+#panel .ptext:has(~ .vq){font-size:14px;line-height:1.4;color:var(--ink2);margin:2px 0 8px}
+.tile i{height:2px}
+@media not all and (orientation:landscape) and (min-width:640px){:root:not([data-tab=map]) #htip,:root[data-view=list] #htip{display:none!important}}
+:root[data-view=list] #htip{display:none!important}
+
+.lback{display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 13px 0 8px;border-radius:16px;background:var(--fill);color:var(--blue);font-weight:600;font-size:14px;margin:0 0 10px}
+.lback svg.i{width:17px;height:17px;stroke-width:2.4}
+.lback:hover{background:var(--card2)}
+
+@media (max-width:430px){.vseg button[aria-pressed=false] span{display:none}.vseg button[aria-pressed=false]{padding:0 8px}}
 .noanim *,.noanim *::before,.noanim *::after{transition:none!important;animation:none!important}
 .noanim #arrow path{stroke-dashoffset:0}
 </style>
@@ -410,7 +690,7 @@ h2{margin:0 0 3px;font-size:21px;font-weight:700;letter-spacing:-.4px;line-heigh
     <button class="ib" id="helpBtn" aria-label="Help guide"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8"/><path d="M12 17.2v.1"/></svg></button>
     <button class="ib" id="setBtn" aria-label="Settings" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
-  <div class="prow"><button id="pick" aria-haspopup="true" aria-expanded="false" aria-label="Choose a theme"><span id="pickL"></span><svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="pickX" aria-label="Clear theme"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button><div class="vseg" id="vseg" role="group" aria-label="View"><button data-v="web" aria-label="3D web" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.2"/><circle cx="5.5" cy="17.5" r="2.2"/><circle cx="18.5" cy="17.5" r="2.2"/><path d="M11 8 6.7 15.5M13 8l4.3 7.5M7.7 17.5h8.6"/></svg><span data-t="vbWeb">3D web</span></button><button data-v="arc" aria-label="Arc view" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0M10.2 18a1.8 1.8 0 0 1 3.6 0M2.5 20.5h19"/></svg><span data-t="vbArc">Arcs</span></button></div></div>
+  <div class="prow"><button id="pick" aria-haspopup="true" aria-expanded="false" aria-label="Choose a theme"><span id="pickL"></span><svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="pickX" aria-label="Clear theme"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button><div class="vseg" id="vseg" role="group" aria-label="View"><button data-v="web" aria-label="3D web" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.2"/><circle cx="5.5" cy="17.5" r="2.2"/><circle cx="18.5" cy="17.5" r="2.2"/><path d="M11 8 6.7 15.5M13 8l4.3 7.5M7.7 17.5h8.6"/></svg><span data-t="vbWeb">3D web</span></button><button data-v="arc" aria-label="Arc view" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0M10.2 18a1.8 1.8 0 0 1 3.6 0M2.5 20.5h19"/></svg><span data-t="vbArc">Arcs</span></button><button data-v="list" aria-label="List view" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span data-t="vbList">List</span></button></div></div>
 </header>
 
 <div id="ctrls" class="glass" role="toolbar" aria-label="Map controls">
@@ -424,6 +704,8 @@ h2{margin:0 0 3px;font-size:21px;font-weight:700;letter-spacing:-.4px;line-heigh
 <div id="annBar" class="glass" role="status"><span></span><button id="annMore"></button><button id="annOk"></button></div>
 <button id="phandle" aria-label="Drag right to hide panel"><i></i></button>
 <button id="rot" class="glass" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><span></span></button>
+
+<nav id="tabs" class="glass" role="tablist" aria-label="Sections"></nav>
 
 <section id="sheet" class="glass" aria-label="Details">
   <div id="grab" role="button" tabindex="0" aria-label="Resize details sheet"><i></i></div>
@@ -442,6 +724,9 @@ h2{margin:0 0 3px;font-size:21px;font-weight:700;letter-spacing:-.4px;line-heigh
   <button class="sw" id="spinSw" role="switch" aria-checked="true"><span data-t="spin">Auto-rotate map</span><span class="tog"></span></button>
   <h4 data-t="lang">Language</h4>
   <div class="seg3 seg2" id="langSeg"><button data-l="en">English</button><button data-l="zh">中文</button></div>
+  <h4 data-t="tsize">Text size</h4>
+  <div class="seg3 seg4" id="tsSeg"><button data-z="1" style="font-size:13px" aria-label="Default">A</button><button data-z="1.12" style="font-size:15.5px" aria-label="Large">A</button><button data-z="1.25" style="font-size:18px" aria-label="Larger">A</button><button data-z="1.4" style="font-size:20.5px" aria-label="Largest">A</button></div>
+  <div class="trrow" id="trRow"><h4 data-t="trans">Bible text (English)</h4><div class="trlist" id="trSeg"></div></div>
 </div>
 
 <div id="menu" class="glass" role="menu" aria-label="Themes"></div>
@@ -1107,7 +1392,9 @@ let T=I18N.en;
 
 // ---------- 3D layout, computed once ----------
 let RAD=300;
-{
+const POS='0,0,0;63.9,138.2,-23.1;-86.4,121.3,44.3;-4,110.5,-110.5;56.7,109.4,94.2;-120.7,60.5,-61.8;139,19.4,-44.1;-42.1,16.2,142.7;-68.3,33.1,-149.1;117.7,-15.4,81.8;-132.3,41.4,76.9;14.7,9.3,-146.1;30.1,-55.8,148.4;-124.5,-70.5,-14.3;109.8,-83.8,-74.8;-79.8,-102.4,80.6;-10.7,-107.6,-114;63.8,-128.5,59.1;-9.9,-164.2,-6.4;4.6,110.2,-18.1;45.1,73,-33.1;18.6,90,-1.6;86.9,90.7,7.3;25.8,91.2,-39.1;78.6,101,-58.8;97.7,117.3,9.1;76.3,79.7,-35.3;28.1,72.7,-11.8;36.8,100.4,22.8;66.8,74.6,-6.9;7.4,133.4,-0.9;51.4,82,-48.7;55.1,124.5,32.2;9.8,108.1,3.1;45.9,72.2,-11.3;49.9,80.2,11.7;26.7,122.3,22;7.7,136.4,-30.8;30.4,166.2,-13.1;-43.6,106.3,78.2;-77.1,69.9,5.8;-49.8,64.7,48.3;-47.2,76,67.6;-36.2,65.6,27.9;-50.7,55.9,31.9;-67.5,97.5,-9.7;-58.9,66,12.3;-27.7,89.3,28.4;-52.3,125,-1.5;-27.6,119.4,44.2;-70.1,60.7,53.3;-33.9,81.1,46.5;-46.1,94.4,2.2;-40.2,74.4,8.6;-58.3,26.6,-56.9;-60.7,55.2,-26.3;-71.4,83,-36.2;-70.4,11.3,-53.7;-63.7,38.2,-23.5;-109.3,8.5,-30.7;-86.3,12.9,-74.7;-87.1,25.5,-15.7;-69.5,20.9,-33.2;-102.7,1.8,-62.8;-56.7,54.7,-46.7;-117.5,29.4,-11;-89.6,23.2,-91.3;-101.1,48.5,-7.1;-51.4,29.4,-36.6;73.8,35.6,-55.9;96.6,17.3,-84.1;117.7,12.2,10.5;99.6,51.1,-6.7;89.3,-5.4,-6.1;82.5,6.3,-69.4;78.9,43,-25.7;71.9,5.7,-36.4;84.7,31.6,-6.4;82.9,-8.5,-49.4;75.5,5.7,-14.1;114.4,59.1,-69.1;68.9,20.9,-15.1;93,44.6,-73.1;77.4,-11.8,-25.6;92.4,13,3.9;67.9,24.3,-36.5;128.4,59.4,-9;138.1,-13.3,33.1;65.9,3.6,35.4;57.5,10.1,54.2;62.5,-39.2,60.2;74.9,-38.8,36;70.3,-11.9,27.5;108.6,23.8,37.1;54.6,-10.9,43.6;112.3,-14.8,21.1;80.4,29.3,82.6;50.4,-2.9,72.3;63.1,-25,39.4;107.8,-40.9,27;73.5,19.5,42.3;88.7,-18.3,23.7;51.5,-13.3,60.1;-38.9,25.6,72.6;-6.5,15.1,75.1;-43.2,2,77.2;-5.5,45,153.9;-19.3,55.7,98.2;-51.8,-18,90.6;-8,-5.1,82.8;-1.8,49.9,113;5.8,11.5,96.8;0.8,31.1,93.2;-28.4,-13.5,84;-20.9,33.4,78.3;-23.2,8.6,72.7;-40.8,48.6,88.7;66.9,-48.1,-100.1;93.4,-44,-26;118.2,-48.1,-27.8;55.2,-73.7,-35.3;66.6,-93.5,-31.6;70.6,-47.9,-27.1;64.7,-34.8,-57.3;86.7,-62.3,-16.4;100.1,-92,-19.2;51.4,-47.8,-42.8;65.7,-37.4,-77;50.6,-62.9,-58.2;89.2,-25.3,-78.3;67.9,-68.2,-23.9;-86.7,-1.3,80.8;-88.3,16.6,28.1;-66,32.2,51.1;-110.8,14.1,24.1;-72.2,11.1,59.1;-73.7,19.7,80.1;-74,25.9,35.6;-89.8,0.4,45.3;-83.6,43.4,29.1;-139.5,14.9,28.2;-94.3,56.6,28.6;-78.6,30.4,97.1;25.2,-27.2,-95.4;44.3,30.4,-94.5;56.8,16.8,-104.8;60.4,-9.6,-125.2;-15.9,10.2,-82.6;9.6,-10.9,-80;-12.1,-27,-95.9;-0.5,10.3,-73;2.9,26.4,-83.2;-26.5,-19.4,-143.3;28.9,-0.1,-80.9;-10.6,-11.6,-86.5;15.7,7.5,-70.3;26,24.8,-82.3;37.5,-13.8,-87.9;-58.1,-82,22.9;-40.2,-68.7,29.8;-45.2,-110.6,33.9;-118.6,-85.3,53.2;-41.5,-49.3,60.2;-100.6,-53.6,51.2;-53.1,-57.5,30.1;-34.8,-56.5,44.2;-58.7,-40.7,48.7;-25.1,-74.7,62.4;-70.8,-97.8,19.4;-75.2,-46.5,42.1;-42.9,-58.6,92;-67.8,-39.5,66.7;-32.2,-86.9,40.6;26.8,63.2,-74.1;-10.9,60.7,-63.5;39.9,81.3,-75.6;7.1,82.6,-53.1;-32,68.1,-68.2;10.3,55,-61.3;-33.4,85.2,-55.3;-15.5,76,-46.8;34.3,64.5,-94.4;-10,96.3,-48;1.4,110.9,-49.6;-29.7,107.6,-54.5;7.8,-59.3,-62.9;-44.6,-82.9,-65.6;-43.3,-60.7,-111.3;-6.9,-103.1,-53.8;-4.8,-68.9,-51;-46.3,-102.4,-66.2;36.2,-74.8,-101.4;-26.1,-74.2,-56.5;19.9,-61.7,-75.8;-38.3,-58.6,-78.2;30.9,-89.1,-69.4;18.4,-54.5,-101.5;9.9,-81.4,-58.1;20.7,-113,-64.3;-16,-52.1,-69.2;-0.8,-48,-80.3;18.5,-53.4,76.9;60.8,-17.9,111.1;35.5,-16.8,91.8;39.7,-42,83.9;53.5,-4.6,132.3;-13.8,-35.2,104.2;3.3,-18.9,99.8;35.6,-1.8,112.8;-18.4,-58.1,110.2;-2.9,-46.1,89.1;20.6,-29.4,81.6;-2.2,-69.8,95.5;68.3,67.8,43.8;60.6,89.8,35.7;3.8,87.8,63;12.7,65.9,59;76.9,57.6,63.3;0.9,100.5,91;52.2,56.2,50;18.1,91.6,45.4;34,59.5,43.9;31,50.5,101.8;67,55.6,107.6;28.7,49.9,59.9;28.5,77.3,40.4;85.1,85.3,47.6;47,46.3,86.2;11.7,72.4,101.8;-69.4,-1,-89.4;-32.6,25.5,-84.8;-39.8,47,-87.8;-47.7,-3.9,-91.6;-47,-13.6,-108;-20.2,43.4,-110.3;-48.3,12.7,-84;-78.5,-19.2,-123.9;63.7,-67,26.8;49.1,-86.4,94.3;94.1,-93.9,23.3;24.4,-102.6,16.4;13,-112.7,80.7;87,-73.7,50.9;69.9,-102.5,4.9;24.4,-140.5,28.1;37.4,-68.7,16.2;20.8,-79.6,25;24.1,-84.8,79.4;19.6,-76.6,56.1;89,-85,78;29.3,-69,40.7;45.6,-62.6,40.1;-59.6,-71.4,-8.6;-133.7,-19.3,-25.2;-59.5,-64.3,-28.7;-98.3,-42.5,-58;-66.8,-52,-41.9;-93.8,-41.8,29.6;-115.4,-32.3,27.1;-61.4,-32.7,-6;-72.4,-26.5,8.3;-94.7,-105.6,-35.3;-53.8,-51.5,-7.8;-115.6,-12.1,-0.9;-109.6,-61,-64.6;-103.7,-71.5,35.6;-84.7,-15.6,5.9;-78.3,-31.9,-40.9;-92.6,-18.7,-35.6;-79.6,-67.2,-54.9;-63.9,-30.4,-24.1;-68,-47.2,10.1;-29.4,-99.8,12.1;-4,-102.2,22.1;-17.4,-89.9,-10.7;-27.1,-110.8,-33.6;-47.5,-120.4,-22.1;8.6,-97.9,0.5;-0.5,-91.7,-17.7;28.9,-113.3,-17.8;6.5,-106,-29.7'.split(';');
+if(POS.length===nodes.length){nodes.forEach((n,i)=>{const p=POS[i].split(',');n.x=+p[0];n.y=+p[1];n.z=+p[2];n.vx=n.vy=n.vz=0});const ds=nodes.map(n=>Math.hypot(n.x,n.y,n.z)).sort((a,b)=>a-b);RAD=ds[Math.floor(ds.length*.97)]}
+else{
   const hubs=nodes.filter(n=>n.kind==='hub'),R=190,g=Math.PI*(3-Math.sqrt(5));
   hubs.forEach((n,i)=>{const y=1-(i+.5)/hubs.length*2,r=Math.sqrt(1-y*y),t=g*i;n.x=Math.cos(t)*r*R;n.y=y*R;n.z=Math.sin(t)*r*R});
   const core=byId.core;core.x=core.y=core.z=0;
@@ -1149,8 +1436,8 @@ const CHN=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,5
 const CHOFF=[];{let c=0;for(const k of CHN){CHOFF.push(c);c+=k}}const TOTC=CHOFF[65]+CHN[65];
 for(const n of P){const bi=CANON.indexOf(book(n.id)),m=n.id.match(/(\d+):(\d+)/);n.ax=CHOFF[bi]+(+m[1]-1)+Math.min(.95,+m[2]/180);n.xr=[]}
 const ncats=n=>[n.cat,...n.also];
-const ARCS=[];
-for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],ca=ncats(a),k=ncats(b).find(x=>ca.includes(x));if(k){const [l,r]=a.ax<b.ax?[a,b]:[b,a];ARCS.push({a:l,b:r,k,x:false})}}
+const ARCS=[];let arcsB=false;
+function buildArcs(){if(arcsB)return;arcsB=true;const xs=ARCS.splice(0);for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],ca=ncats(a),k=ncats(b).find(x=>ca.includes(x));if(k){const [l,r]=a.ax<b.ax?[a,b]:[b,a];ARCS.push({a:l,b:r,k,x:false})}}ARCS.push(...xs)}
 const XREF=[["Deuteronomy 31:6", "Hebrews 13:5"], ["Joshua 1:9", "Deuteronomy 31:6"], ["Joshua 1:9", "Hebrews 13:5"], ["Genesis 28:15", "Hebrews 13:5"], ["Matthew 28:20", "Genesis 28:15"], ["Jeremiah 31:33", "Hebrews 8:10"], ["Jeremiah 31:34", "Hebrews 8:12"], ["Isaiah 43:25", "Jeremiah 31:34"], ["Isaiah 43:25", "Hebrews 8:12"], ["Micah 7:19", "Psalm 103:12"], ["Isaiah 1:18", "Psalm 103:12"], ["Ezekiel 36:26", "Jeremiah 31:33"], ["Joel 2:28", "Acts 2:38"], ["Isaiah 44:3", "Joel 2:28"], ["Joel 2:28", "Acts 1:8"], ["Genesis 3:15", "Romans 16:20"], ["Genesis 12:2", "Genesis 12:3"], ["Genesis 15:5", "Genesis 17:7"], ["Genesis 8:22", "Genesis 9:11"], ["2 Samuel 7:16", "Isaiah 9:6"], ["Isaiah 7:14", "Isaiah 9:6"], ["Micah 5:2", "Isaiah 9:6"], ["Deuteronomy 18:15", "Acts 3:19"], ["Habakkuk 3:19", "Psalm 18:32"], ["1 Peter 5:7", "Psalm 55:22"], ["Matthew 7:7", "Luke 11:13"], ["Mark 11:24", "Matthew 21:22"], ["John 14:13", "John 15:7"], ["1 John 1:9", "Proverbs 28:13"], ["Joshua 21:45", "1 Kings 8:56"], ["1 Kings 8:56", "2 Corinthians 1:20"], ["Numbers 23:19", "2 Timothy 2:13"], ["Deuteronomy 7:9", "1 Corinthians 1:9"], ["Psalm 23:1", "Philippians 4:19"], ["Genesis 22:14", "Philippians 4:19"], ["Malachi 3:10", "Luke 6:38"], ["Matthew 6:33", "Matthew 6:26"], ["Matthew 11:28", "Hebrews 4:9"], ["Exodus 33:14", "Matthew 11:28"], ["Isaiah 40:29", "Isaiah 40:31"], ["Isaiah 41:10", "Isaiah 43:2"], ["Psalm 23:4", "Isaiah 43:2"], ["Psalm 34:7", "Psalm 91:11"], ["Jeremiah 29:13", "James 4:8"], ["Proverbs 3:6", "Psalm 37:23"], ["Psalm 147:3", "Isaiah 61:3"], ["Isaiah 61:3", "Matthew 5:4"], ["Psalm 34:18", "Psalm 147:3"], ["John 14:2", "Acts 1:11"], ["Acts 1:11", "1 Thessalonians 4:17"], ["Revelation 21:3", "Ezekiel 37:26"], ["Revelation 21:3", "Revelation 21:4"], ["2 Peter 3:13", "Revelation 21:4"], ["Daniel 12:2", "John 5:24"], ["Daniel 12:2", "1 Corinthians 15:52"], ["John 6:40", "1 Corinthians 15:52"], ["Deuteronomy 28:2", "Psalm 1:3"], ["Joshua 1:8", "Psalm 1:3"], ["Ephesians 6:3", "Proverbs 3:2"], ["Exodus 14:14", "Deuteronomy 20:4"], ["Isaiah 54:13", "John 6:40"], ["John 3:16", "Romans 6:23"], ["John 10:28", "Romans 8:39"], ["Isaiah 53:5", "Psalm 103:3"], ["Exodus 15:26", "Jeremiah 30:17"], ["Romans 10:9", "Romans 10:13"], ["Lamentations 3:22", "Psalm 103:17"], ["Jeremiah 31:3", "Romans 8:39"], ["Psalm 91:1", "Psalm 91:4"]];
 const XA=[];
 for(const [p,q] of XREF){const a=byId[p],b=byId[q];if(!a||!b)continue;const [l,r]=a.ax<b.ax?[a,b]:[b,a];const A={a:l,b:r,k:null,x:true};ARCS.push(A);XA.push(A);a.xr.push(b);b.xr.push(a)}
@@ -1210,7 +1497,7 @@ function drawArcs(c,g,now){
   for(const n of P){const x=AX(g,n.ax);if(x<fr.x0||x>fr.x1)continue;const on=!any||aLit(n);
     c.globalAlpha=on?.95:.14;c.strokeStyle=col(n);c.lineWidth=n===f?2.6:1.6;c.beginPath();c.moveTo(x,g.by+3);c.lineTo(x,g.by+5+Math.min(n.nb.size,12)*1.25);c.stroke()}
   c.restore()}
-function renderArc(now){
+function renderArc(now){buildArcs();
   const g=arcGeo(),dark=!pal.light;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle=pal.bg;ctx.fillRect(0,0,W,H);
   if(aT0&&now-aT0>2600)aT0=0;
   const f=sel||hover,any=query||f||filter;
@@ -1247,13 +1534,19 @@ function renderArc(now){
   ripples=ripples.filter(p=>now-p.t<500);
   for(const p of ripples){const k=(now-p.t)/500;ctx.globalAlpha=(1-k)*.7;ctx.strokeStyle=pal.text;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,6+k*26,0,7);ctx.stroke()}
   ctx.globalAlpha=1;ctx.restore()}
-function setView(v,quiet){if(v!==vmode){vmode=v;S.view=v;save();root.dataset.view=v;if(S.motion&&v==='arc'&&!arcDrawn){aT0=performance.now();arcDrawn=true}if(v==='web'&&S.motion)introT0=performance.now();
-    for(const b of $('vseg').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(!quiet)toast(v==='arc'?T.vArc:T.vWeb);if(view==='overview'&&!quiet){counted=true;show('overview')}else if(view==='promise'||view==='hub')show(view,sel);else if(view==='group')show('group',filter.slice(2));dirty=true;if(v==='arc'&&!quiet)rotHint();else hideRot()}}
-$('vseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;hideTip();hideArcInfo();if(b.dataset.v===vmode){ann&&!ann.out?endAnn():showAnn();return}setView(b.dataset.v);showAnn()};
+let preList='web';
+function setView(v,quiet){if(v===vmode)return;const was=vmode;if(v==='list')preList=was;vmode=v;S.view=v;save();root.dataset.view=v;endAnn();
+  if(S.motion&&v==='arc'&&!arcDrawn){aT0=performance.now();arcDrawn=true}if(v==='web'&&S.motion)introT0=performance.now();
+  for(const b of $('vseg').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(!quiet)toast(v==='arc'?T.vArc:v==='list'?T.vList:T.vWeb);
+  if(v==='list'||was==='list'){if(view==='overview'||view==='browse'){stack=[];show(rootView())}else show(view,argOf())}
+  else if(view==='overview'&&!quiet){counted=true;show('overview')}else if(view==='promise'||view==='hub')show(view,sel);else if(view==='group')show('group',filter.slice(2));
+  if(!pageMode()&&!side()&&tab==='map')setSheet(view==='overview'?'peek':sheetState==='peek'?'half':sheetState);
+  dirty=true;if(v==='arc'&&!quiet)rotHint();else hideRot()}
+$('vseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;hideTip();hideArcInfo();if(b.dataset.v===vmode){if(vmode!=='list')ann&&!ann.out?endAnn():showAnn();return}setView(b.dataset.v);showAnn()};
 
 // ---------- settings ----------
 const KEY='pog-settings-v1';
-let S={mode:'auto',anim:true,motion:true,view:'web',spin:true,panel:true,lang:/^zh/i.test(navigator.language||'')?'zh':'en'};
+let S={mode:'auto',anim:true,motion:true,view:'web',spin:true,panel:true,z:1,tr:'web',seen:0,lang:/^zh/i.test(navigator.language||'')?'zh':'en'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const mq=matchMedia('(prefers-color-scheme: dark)');
@@ -1272,6 +1565,7 @@ function applyLang(){const zh=S.lang==='zh';T=I18N[S.lang]||I18N.en;root.lang=zh
   $('q').placeholder=T.search;$('sub').textContent=T.sub(P.length);
   $('langSeg').style.setProperty('--k',zh?1:0);for(const b of $('langSeg').children)b.setAttribute('aria-pressed',b.dataset.l===S.lang);
   if(typeof updateChips==='function')updateChips();
+  if(typeof tabLabels==='function'){tabLabels();if(typeof applyTr==='function')applyTr()}
   const TM={searchBtn:'search',helpBtn:'help',setBtn:'settings',zin:'zin',zout:'zout',spinBtn:'spin',homeBtn:'home',fsBtn:'fs',pickX:'clear'};for(const id in TM)$(id).setAttribute('aria-label',T.tips[TM[id]]);
   for(const b of $('vseg').children)b.setAttribute('aria-label',T.tips[b.dataset.v]);dirty=true}
 function applyAnim(){root.classList.toggle('noanim',!S.anim);$('animSw').setAttribute('aria-checked',S.anim)}
@@ -1284,7 +1578,7 @@ let W=0,H=0,dpr=1,dirty=true,hover=null,sel=null,filter=null,query='',asc=true,v
 const HOME={yaw:.6,pitch:-.25,dist:RAD*1.15/.44,tx:0,ty:0,tz:0};
 const cam={...HOME},goal={...HOME};
 let anim=false,fr={x0:0,x1:1,y0:0,y1:1},ripples=[],imm=false;
-function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2.5);cv.width=W*dpr;cv.height=H*dpr;
+function size(){W=innerWidth;H=innerHeight;root.style.setProperty('--tabh',(side()?0:$('tabs').offsetHeight)+'px');dpr=Math.min(devicePixelRatio||1,2.5);cv.width=W*dpr;cv.height=H*dpr;
   root.style.setProperty('--navh',nav.getBoundingClientRect().height+'px');setSheet(sheetState,true);dirty=true}
 const ro=new ResizeObserver(size);ro.observe(document.body);ro.observe(nav);
 const side=()=>matchMedia('(orientation:landscape) and (min-width:640px)').matches;
@@ -1308,7 +1602,7 @@ function focus(n){
   if(!S.anim)Object.assign(cam,{tx:goal.tx,ty:goal.ty,tz:goal.tz,dist:goal.dist});else anim=true;dirty=true;
 }
 function lit(n){
-  if(query)return n.kind!=='p'||n.match;
+  if(query)return n.kind!=='p'||n.match||n.rel;
   const f=sel||hover;if(f)return n===f||f.nb.has(n);
   if(filter?.startsWith('g:')){const c=filter.slice(2);return n.kind==='core'||(n.kind==='hub'?n.cn===c:[n.cat,...n.also].some(k=>CATS[k][1]===c))}
   if(filter)return n.cat===filter||n.also?.includes(filter)||n.id===filter;
@@ -1372,7 +1666,7 @@ function render0(now){
   cand.sort((a,b)=>pri(a)-pri(b)||a.dep-b.dep);
   const boxes=[],out=[];
   for(const n of cand){
-    const fs=(n.kind==='core'?15:n.kind==='hub'?12.5:11)*Math.max(.82,Math.min(1.3,n.s/1.7));
+    const fs=(n.kind==='core'?15:n.kind==='hub'?12.5:11)*Math.max(.82,Math.min(1.3,n.s/1.7))*(1+((S.z||1)-1)*.6);
     ctx.font=`${n.kind==='p'?500:600} ${fs}px -apple-system,BlinkMacSystemFont,system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif`;
     const w=ctx.measureText(n.label).width,y=n.sy-n.r*n.s*.75-6,bx={l:n.sx-w/2-2,r:n.sx+w/2+2,t:y-fs,b:y+3};
     if(pri(n)===3&&boxes.some(o=>bx.l<o.r&&bx.r>o.l&&bx.t<o.b&&bx.b>o.t))continue;
@@ -1396,7 +1690,7 @@ function frame(now){
   if(anim){let done=true;for(const k of['tx','ty','tz','dist']){const d=goal[k]-cam[k];if(Math.abs(d)>.3){cam[k]+=d*.11;done=false}else cam[k]=goal[k]}anim=!done;dirty=true}
   if(ripples.length||(sel&&S.anim&&vmode!=='arc')||fading)dirty=true;
   if(!side()&&!sheet.classList.contains('drag')&&Math.abs(Math.round(sheetPx(sheetState))-curH)>1)setSheet(sheetState);
-  if(dirty){dirty=false;render(now)}
+  if(dirty&&!(vmode==='list'||pageMode())){dirty=false;render(now)}
   requestAnimationFrame(frame);
 }
 
@@ -1418,7 +1712,7 @@ cv.addEventListener('pointermove',e=>{
   dirty=true});
 const up=e=>{pts.delete(e.pointerId);if(pts.size===0){if(moved<6&&e.type==='pointerup'){
     if(S.anim)ripples.push({x:e.clientX,y:e.clientY,t:performance.now()});
-    const n=pickAny(e);if(n){go(n)}else if(sel||view!=='overview'){home()}}drag=null;pinch=0}};
+    const n=pickAny(e);if(n){go(n,true)}else if(tab==='map'&&(sel||view!==rootView())){home()}}drag=null;pinch=0}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('pointerleave',()=>{if(!drag&&hover){hover=null;dirty=true}});
 cv.addEventListener('wheel',e=>{e.preventDefault();endAnn();if(vmode==='arc'&&Math.abs(e.deltaX)>Math.abs(e.deltaY))arcPan(-e.deltaX);else zoomBy(Math.exp(e.deltaY*.0012),e.clientX)},{passive:false});
@@ -1434,14 +1728,14 @@ $('zin').onclick=()=>zoomBy(.78);$('zout').onclick=()=>zoomBy(1.28);
 // ---------- bottom sheet ----------
 let sheetState='peek';
 function peekH(){const el=$('panel').querySelector('[data-peek]');if(!el)return 190;return Math.min(H*.45,el.offsetTop+el.offsetHeight+16)}
-function sheetPx(st){const nb=nav.getBoundingClientRect().height;return st==='full'?H-nb-6:st==='half'?Math.max(peekH(),H*.52):peekH()}
+function sheetPx(st){const nb=nav.getBoundingClientRect().height,tb=$('tabs').offsetHeight;if(pageMode())return H-nb-tb;return st==='full'?H-nb-tb-6:st==='half'?Math.max(peekH(),H*.52):peekH()}
 function setSheet(st,quiet){sheetState=st;if(side()){root.style.setProperty('--sheet','0px');return}
   const h=Math.round(sheetPx(st));curH=h;sheet.style.height=h+'px';root.style.setProperty('--sheet',h+'px')}
 let curH=0;
 {const g=$('grab'),cyc=()=>setSheet(sheetState==='peek'?'half':sheetState==='half'?'full':'peek');
   let y0=0,h0=0,ly=0,lt=0,vy=0,mode=null,mouse=false;
   const begin=y=>{y0=ly=y;lt=performance.now();vy=0;h0=sheet.getBoundingClientRect().height;sheet.classList.add('drag')};
-  const move=y=>{const now=performance.now();vy=(ly-y)/Math.max(1,now-lt);ly=y;lt=now;const h=Math.max(110,Math.min(H-56,h0+y0-y));sheet.style.height=h+'px';root.style.setProperty('--sheet',h+'px')};
+  const move=y=>{const now=performance.now();vy=(ly-y)/Math.max(1,now-lt);ly=y;lt=now;const h=Math.max(110,Math.min(sheetPx('full'),h0+y0-y));sheet.style.height=h+'px';root.style.setProperty('--sheet',h+'px')};
   const end=()=>{sheet.classList.remove('drag');const h=sheet.getBoundingClientRect().height,c=['peek','half','full'].map(k=>[k,sheetPx(k)]);
     let best=c.reduce((a,b)=>Math.abs(b[1]-h)<Math.abs(a[1]-h)?b:a)[0];const i=['peek','half','full'].indexOf(best);
     if(vy>.5)best=['peek','half','full'][Math.min(2,c.findIndex(x=>x[1]>h+4)>-1?c.findIndex(x=>x[1]>h+4):2)];
@@ -1452,8 +1746,8 @@ let curH=0;
   g.addEventListener('pointermove',e=>{if(mouse)move(e.clientY)});
   g.addEventListener('pointerup',e=>{if(!mouse)return;mouse=false;if(Math.abs(e.clientY-y0)<5){sheet.classList.remove('drag');cyc()}else end()});
   // touch: drag anywhere on the sheet, like iOS Maps
-  sheet.addEventListener('touchstart',e=>{if(side()||e.touches.length>1)return;mode=null;y0=e.touches[0].clientY},{passive:true});
-  sheet.addEventListener('touchmove',e=>{if(side()||e.touches.length>1||mode==='scroll')return;const y=e.touches[0].clientY,dy=y-y0;
+  sheet.addEventListener('touchstart',e=>{if(side()||pageMode()||e.touches.length>1)return;mode=null;y0=e.touches[0].clientY},{passive:true});
+  sheet.addEventListener('touchmove',e=>{if(side()||pageMode()||e.touches.length>1||mode==='scroll')return;const y=e.touches[0].clientY,dy=y-y0;
     if(mode===null){if(Math.abs(dy)<6)return;
       const onGrab=g.contains(e.target),top=panel.scrollTop<=0;
       mode=onGrab||(dy<0&&sheetState!=='full')||(dy>0&&top)?'drag':'scroll';
@@ -1493,15 +1787,14 @@ const gw=ref=>'https://www.biblegateway.com/passage/?search='+encodeURIComponent
 const inOrder=list=>[...list].sort((a,b)=>asc?a.ord-b.ord:b.ord-a.ord);
 const row=(n,i=0)=>`<button class="row" data-id="${esc(n.id)}" style="--d:${Math.min(i,24)}"><i style="background:${col(n)}"></i><span><b>${esc(n.label)}</b>${n.kind==='p'?`<small>${esc(n.text)}</small>`:''}</span>${ICON.chev}</button>`;
 const seg=()=>`<div class="seg ${asc?'':'r'}" role="group" aria-label="Order"><button data-o="asc" aria-pressed="${asc}">${T.asc}</button><button data-o="desc" aria-pressed="${!asc}">${T.desc}</button></div>`;
-const back=()=>`<button class="backbtn" id="back">${ICON.back}${T.overview}</button>`;
+let back=()=>`<button class="backbtn" id="back">${ICON.back}${T.overview}</button>`;
 let counted=false;
 const tile=(k,d=0)=>{const n=byId[k],c=tcount(k);return `<button class="tile" data-id="${k}" style="--gc:${col(n)};--d:${d}"><b>${esc(n.label)}</b><span>${c}</span><i style="width:${c/TMAX*100}%"></i></button>`};
 const groupsHTML=()=>GROUPS.map((g,gi)=>`<div class="gh"><button class="ghb" data-g="${g.c}" style="--d:${gi*5}"><i style="background:${pal[g.c]}"></i><b>${esc(g.name)}</b><em>${T.gMeta(g.keys.length,g.P.length)}</em>${ICON.chev}</button></div><div class="tiles">${g.keys.map((k,i)=>tile(k,gi*5+i+1)).join('')}</div>`).join('');
 function overviewHTML(){
   return `<div class="hero"><div class="big" id="bigN">7,487</div><div><b>${T.heroB}</b><span>${T.heroS(P.length,NBOOKS)}</span></div></div>
-  <button class="cta" id="orderBtn" data-peek>${ICON.list}<span>${T.browse}</span>${ICON.chev}</button>${vmode==='arc'?`<p class="sub" style="margin:8px 2px 0">${T.arcInfo}</p>`:''}
-  ${groupsHTML()}
-  <p class="note">${T.note}</p>`;
+  <div class="ovq"><button class="cta" id="orderBtn" data-peek>${ICON.list}<span>${T.browse}</span>${ICON.chev}</button>${todayRow()}</div>${vmode==='arc'?`<p class="sub" style="margin:8px 2px 0">${T.arcInfo}</p>`:''}
+  ${groupsHTML()}`;
 }
 function promiseHTML(n){
   const i=CANONP.indexOf(n),a=CANONP[i-1],b=CANONP[i+1],themes=[n.cat,...n.also].map(k=>byId[k]),kin=[...n.nb].filter(x=>x.kind==='p').sort((x,y)=>x.ord-y.ord);
@@ -1557,10 +1850,10 @@ $('qc').onclick=()=>clearSearch(true);
 // ---------- settings popover ----------
 const pop=$('pop');
 function closePop(){pop.classList.remove('on');$('setBtn').setAttribute('aria-expanded','false');openMenu(false)}
-$('setBtn').onclick=e=>{e.stopPropagation();openMenu(false);const on=!pop.classList.contains('on');pop.classList.toggle('on',on);$('setBtn').setAttribute('aria-expanded',on)};
+$('setBtn').onclick=e=>{e.stopPropagation();if(!side()){setTab('more');setTimeout(()=>$('popSlot')?.scrollIntoView({block:'start',behavior:S.anim?'smooth':'auto'}),60);return}openMenu(false);const on=!pop.classList.contains('on');pop.classList.toggle('on',on);$('setBtn').setAttribute('aria-expanded',on)};
 document.addEventListener('pointerdown',e=>{if(pop.classList.contains('on')&&!pop.contains(e.target)&&!$('setBtn').contains(e.target))closePop()});
-$('langSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===S.lang)return;S.lang=b.dataset.l;save();applyLang();show(view,view==='group'?filter.slice(2):sel);if(view==='overview')counted=true;updCap();if(aInfo.classList.contains('on'))showArcInfo();if(ann&&!ann.out)showAnn()};
-$('modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();applyTheme();show(view,view==='group'?filter.slice(2):sel);if(view==='overview')counted=true};
+$('langSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.l===S.lang)return;S.lang=b.dataset.l;save();applyLang();show(view,argOf());if(view==='overview')counted=true;updCap();if(aInfo.classList.contains('on'))showArcInfo();if(ann&&!ann.out)showAnn()};
+$('modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();applyTheme();show(view,argOf());if(view==='overview')counted=true};
 $('animSw').onclick=()=>{S.anim=!S.anim;save();applyAnim();toast(S.anim?T.animOn:T.animOff)};
 $('motSw').onclick=()=>{S.motion=!S.motion;save();$('motSw').setAttribute('aria-checked',S.motion);if(!S.motion){sparks=[];asparks=[];introT0=0;aT0=0}toast(S.motion?T.motOn:T.motOff);dirty=true};
 $('spinSw').onclick=()=>{setSpin(!spinOn);S.spin=spinOn;save()};
@@ -1579,18 +1872,19 @@ const STEPS=[
  {el:()=>$('fsBtn')},
  {el:()=>$('orderBtn')},
  {el:()=>side()?sheet:$('grab')},
+ {el:()=>$('tabs')},
  {el:()=>$('setBtn')},
  {el:()=>$('helpBtn')}];
-let ti=0;const tour=$('tour'),tip=$('tip');
+let ti=0,AS=STEPS.map((s,i)=>i);const tour=$('tour'),tip=$('tip');
 function rectOf(s){const a=s.el(),b=s.el2?.();const r=a.getBoundingClientRect?a.getBoundingClientRect():a;let L=r.left,T=r.top,R=L+r.width,B=T+r.height;
   if(b){const q=b.getBoundingClientRect();L=Math.min(L,q.left);T=Math.min(T,q.top);R=Math.max(R,q.right);B=Math.max(B,q.bottom)}
   return{l:L-6,t:T-6,r:R+6,b:B+6}}
 function tourStep(i){
-  ti=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[ti],r=rectOf(s),sp=$('spot');
+  ti=Math.max(0,Math.min(AS.length-1,i));const TI=AS[ti],s=STEPS[TI],r=rectOf(s),sp=$('spot');
   Object.assign(sp.style,{left:r.l+'px',top:r.t+'px',width:r.r-r.l+'px',height:r.b-r.t+'px',borderRadius:(r.b-r.t<60?Math.min(22,(r.b-r.t)/2):18)+'px'});
-  $('tN').textContent=T.ofN(ti+1,STEPS.length);$('tT').textContent=T.tour[ti][0];$('tD').textContent=T.tour[ti][1];
-  $('tDots').innerHTML=STEPS.map((_,k)=>`<i class="${k===ti?'on':''}"></i>`).join('');
-  $('tBack').style.visibility=ti?'visible':'hidden';$('tBack').textContent=T.back;$('tNext').textContent=ti===STEPS.length-1?T.done:T.next;
+  $('tN').textContent=T.ofN(ti+1,AS.length);$('tT').textContent=T.tour[TI][0];$('tD').textContent=T.tour[TI][1];
+  $('tDots').innerHTML=AS.map((_,k)=>`<i class="${k===ti?'on':''}"></i>`).join('');
+  $('tBack').style.visibility=ti?'visible':'hidden';$('tBack').textContent=T.back;$('tNext').textContent=ti===AS.length-1?T.done:T.next;
   tip.classList.remove('swap');void tip.offsetWidth;tip.classList.add('swap');
   const tw=tip.offsetWidth,th=tip.offsetHeight,cx=(r.l+r.r)/2,gap=54;
   let below=(r.t+r.b)/2<H*.5,top=below?r.b+gap:r.t-gap-th;
@@ -1606,11 +1900,11 @@ function tourStep(i){
   const hx1=x2-h*Math.cos(ang-.45),hy1=y2-h*Math.sin(ang-.45),hx2=x2-h*Math.cos(ang+.45),hy2=y2-h*Math.sin(ang+.45);
   $('arrow').innerHTML=`<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}"/><path class="head" d="M${hx1} ${hy1} L${x2} ${y2} L${hx2} ${hy2}"/>`;
 }
-function openTour(){closePop();hideArcInfo();endAnn();if(imm)setImm(false);if(query)clearSearch(true);if(view!=='overview')home();setSheet('peek');tour.classList.add('on');setTimeout(()=>tourStep(0),S.anim?380:0)}
+function openTour(){closePop();hideArcInfo();endAnn();if(imm)setImm(false);if(query)clearSearch(true);if(view!=='overview')home();setSheet('peek');tour.classList.add('on');setTimeout(()=>{AS=STEPS.map((s,i)=>i).filter(i=>{const e=STEPS[i].el();return e&&(!e.getBoundingClientRect||(e.getClientRects().length&&e.getBoundingClientRect().width>0))});tourStep(0)},S.anim?380:0)}
 function closeTour(){tour.classList.remove('on')}
 $('helpBtn').onclick=openTour;$('tX').onclick=closeTour;$('tBack').onclick=()=>tourStep(ti-1);
-$('tNext').onclick=()=>ti===STEPS.length-1?closeTour():tourStep(ti+1);
-tour.addEventListener('click',e=>{if(e.target===tour)ti===STEPS.length-1?closeTour():tourStep(ti+1)});
+$('tNext').onclick=()=>ti===AS.length-1?closeTour():tourStep(ti+1);
+tour.addEventListener('click',e=>{if(e.target===tour)ti===AS.length-1?closeTour():tourStep(ti+1)});
 addEventListener('keydown',e=>{if(!tour.classList.contains('on')){if(e.key==='Escape')closePop();return}
   if(e.key==='Escape')closeTour();else if(e.key==='ArrowRight')tourStep(ti+1);else if(e.key==='ArrowLeft')tourStep(ti-1)});
 addEventListener('resize',()=>{if(tour.classList.contains('on'))setTimeout(()=>tourStep(ti),60)});
@@ -1659,7 +1953,7 @@ function hideArcInfo(){aInfo.classList.remove('on')}
 
 // ---------- on-map callouts ----------
 let ann=null;const annBar=$('annBar');
-function showAnn(){hideArcInfo();ann={v:vmode,t0:performance.now()+250,out:0,pick:null};
+function showAnn(){if(vmode==='list'||pageMode()||tab!=='map')return;hideArcInfo();ann={v:vmode,t0:performance.now()+250,out:0,pick:null};
   annBar.querySelector('span').textContent=T.annBar;$('annMore').textContent=T.annMore;$('annOk').textContent=T.annOk;$('annMore').style.display=vmode==='arc'?'':'none';
   placeBar();annBar.classList.add('on');dirty=true}
 function endAnn(){if(!ann||ann.out)return;ann.out=performance.now();annBar.classList.remove('on');dirty=true}
@@ -1758,6 +2052,425 @@ rot.onclick=hideRot;matchMedia('(orientation:landscape)').addEventListener('chan
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&native){native=false;setImm(false)}});
 addEventListener('keydown',e=>{if(e.target.closest?.('input'))return;if(e.key==='f'||e.key==='F')setImm(!imm);else if(e.key==='Escape'&&imm)setImm(false)});
 
+
+// ================= v2 features =================
+const SITE='https://eadgpt.github.io/promises-of-god/',FB='__FEEDBACK_EMAIL__';
+const TRV={en:[['web','World English Bible','Modern English'],['bsb','Berean Standard Bible','Modern English, close to the original'],['kjv','King James Version','Classic 1611 English'],['asv','American Standard Version','1901, word for word'],['bbe','Bible in Basic English','Simple words, easy to read']],
+ zh:[['cuv-simp','和合本（简体）','简体字'],['cuv','和合本（繁體）','繁體字']]};
+const OFF={web:0,cuv:1,'cuv-simp':2};
+
+Object.assign(ICON,{
+  lock:'<svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+ heart:'<svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
+ share:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7l4-3.5L16 7"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.5a2 2 0 0 0-2-2h-1.5"/></svg>',
+ image:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4.5 3.5"/></svg>',
+ speak:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+ stop:'<svg class="i" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
+ map:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5.8" r="2.2"/><circle cx="5.5" cy="17.5" r="2.2"/><circle cx="18.5" cy="17.5" r="2.2"/><path d="M11 7.8 6.7 15.5M13 7.8l4.3 7.7M7.7 17.5h8.6"/></svg>',
+ today:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.7" fill="currentColor"/></svg>',
+ feel:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.3a4.5 4.5 0 0 0 7 0"/><path d="M9.2 9.6v.6M14.8 9.6v.6"/></svg>',
+ more:'<svg class="i" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/></svg>',
+ flag:'<svg class="i" viewBox="0 0 24 24"><path d="M5.5 21V4.5M5.5 4.5h11l-2 4 2 4h-11"/></svg>',
+ chart:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>',
+ cards:'<svg class="i" viewBox="0 0 24 24"><rect x="7" y="3.5" width="12.5" height="16" rx="2.5"/><path d="M4.5 7.5v10.5a2.5 2.5 0 0 0 2.5 2.5h8"/></svg>',
+ help:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8"/><path d="M12 17.2v.1"/></svg>',
+ install:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>',
+ mail:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>',
+ shuffle:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h3.5c4 0 5 10 9 10H20M4 17h3.5c1.6 0 2.7-1.6 3.6-3.5M13 10.5c.9-1.9 2-3.5 3.5-3.5H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg>'});
+
+const I2={
+en:{tabs:{map:'Map',today:'Today',feel:'Feel',saved:'Saved',more:'More'},tabT:{today:'Today',feel:'How do you feel?',saved:'Saved',more:'More'},
+ todayK:'Today’s promise',dateF:d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),another:'Another promise',random:'A random promise',earlierWk:'Earlier this week',
+ save:'Save',savedB:'Saved',share:'Share',image:'Image',listen:'Listen',stop:'Stop',copy:'Copy',
+ savedN:n=>`${n} saved`,savedNone:'Nothing saved yet',savedNoneS:'Tap ♡ Save on any promise to keep it here. Your saved promises stay on this device.',practise:'Practise these',savedTo:'Saved',removed:'Removed from saved',
+ feelSub:'Pick what’s closest, and you’ll get God’s promises for it.',
+ moods:{worried:['Worried','When you’re worried'],afraid:['Afraid','When you’re afraid'],sick:['Sick or in pain','When you’re sick or in pain'],lonely:['Lonely','When you feel alone'],grieving:['Grieving','When you’re grieving'],guilty:['Guilty','When you feel guilty'],tired:['Tired','When you’re worn out'],money:['Money worries','When money is tight'],lost:['Unsure what to do','When you need direction'],hope:['Losing hope','When hope runs low'],weak:['Weak or tempted','When you feel weak'],family:['Worried for family','When you worry for your family'],thankful:['Thankful','When you’re thankful'],death:['Thinking about death','When you think about death']},
+ moodSub:n=>`${n} promises, the best-known first`,
+ showCtx:'Show surrounding verses',hideCtx:'Hide surrounding verses',loading:'Loading…',ctxFail:'Couldn’t load the passage. Check your connection and try again.',verseWait:'Loading the full verse…',verseOff:'The full verse needs an internet connection the first time.',
+ onMap:'Show on map',report:'Report a mistake',readOn:'Read on Bible Gateway',linkCopied:'Link copied',trName:{web:'World English Bible',kjv:'King James Version',cuv:'和合本'},
+ img:{title:'Make an image',size:'Size',square:'Square',story:'Story',style:'Style',styles:['Night','Light','Colour','Paper'],text:'Text',full:'Full verse',short:'Short',save:'Save image',share:'Share',saved:'Image saved',foot:'Promises of God'},
+ memo:{title:'Memorise',sub:'See the reference, say the promise out loud, then check. A few minutes a day builds a streak.',from:'Practise from',saved:n=>`Saved (${n})`,all:'All promises',week:'This week’s',show:'Show the promise',again:'Again',got:'I knew it',of:(a,b)=>`${a} of ${b}`,done:'Nice work',doneS:(k,n)=>`You knew ${k} of ${n}.`,round:'Another round',streak:n=>`${n}-day streak`,noStreak:'Start a streak today',tapHint:'Tap to check'},
+ stats:{title:'Numbers',sub:'The 262 promises on this map, counted.',mapped:'promises mapped',books:'books of the Bible',themes:'themes',xrefs:'cross-references',ot:'Old Testament',nt:'New Testament',bySec:'By section of the Bible',byBook:'Books with the most promises',byTheme:'By theme',note:'A promise with more than one theme counts once in each. Tap any bar to see its promises.',bookK:'Book'},
+ more:{explore:'Explore',list:'List view',listS:'Every promise in one simple list',stats:'Numbers',statsS:'Charts by book, section and theme',memo:'Memorise',memoS:'Flashcards and a daily streak',settings:'Settings',help:'Help',tour:'Map guide',tourS:'A quick tour of the map',install:'Add to home screen',installS:'Opens like an app and works offline',installed:'Already on your home screen',fb:'Send feedback',fbS:'Report a wrong verse or suggest an idea',ver:'Bible text: World English Bible and King James Version (public domain); 和合本 Chinese Union Version (public domain).'},
+ inst:{title:'Add to home screen',lead:'Then it opens like an app, full screen, and works without internet.',ios:['Tap the Share button at the bottom of Safari','Scroll down and tap “Add to Home Screen”','Tap Add'],android:['Tap Install below, or open the browser menu (⋮)','Choose “Install app” or “Add to Home screen”'],btn:'Install'},
+ tsize:'Text size',trans:'Bible text (English)',vbList:'List',vList:'List view',related:q=>`Related to “${q}”`,backL:'Back',
+ fbSubj:r=>`Promises of God: mistake in ${r}`,fbBody:(r,t)=>`Verse: ${r}\nShown as: ${t}\n\nWhat's wrong:\n`,fbSubj2:'Promises of God: feedback',
+ tourTabs:['Tabs','Today’s promise, promises for how you feel, the ones you’ve saved, and More: list view, numbers, memorise and settings.']},
+zh:{tabs:{map:'地图',today:'今日',feel:'心情',saved:'收藏',more:'更多'},tabT:{today:'今日',feel:'你现在感觉如何？',saved:'收藏',more:'更多'},
+ todayK:'今日应许',dateF:d=>d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}),another:'换一条',random:'随机一条应许',earlierWk:'本周早些时候',
+ save:'收藏',savedB:'已收藏',share:'分享',image:'图片',listen:'朗读',stop:'停止',copy:'复制',
+ savedN:n=>`已收藏 ${n} 条`,savedNone:'还没有收藏',savedNoneS:'在任何应许上点 ♡ 收藏，它就会出现在这里。收藏只保存在这台设备上。',practise:'背诵这些',savedTo:'已收藏',removed:'已取消收藏',
+ feelSub:'选一个最接近的，看看神为此给你的应许。',
+ moods:{worried:['忧虑','当你忧虑时'],afraid:['害怕','当你害怕时'],sick:['生病或疼痛','当你生病或疼痛时'],lonely:['孤单','当你感到孤单时'],grieving:['悲伤','当你悲伤时'],guilty:['内疚','当你感到内疚时'],tired:['疲惫','当你筋疲力尽时'],money:['经济压力','当经济紧张时'],lost:['不知所措','当你需要方向时'],hope:['失去盼望','当盼望变得微弱时'],weak:['软弱或受试探','当你感到软弱时'],family:['为家人担心','当你为家人担心时'],thankful:['感恩','当你心存感恩时'],death:['想到死亡','当你想到死亡时']},
+ moodSub:n=>`${n} 条应许，最常用的排在前面`,
+ showCtx:'显示上下文',hideCtx:'隐藏上下文',loading:'加载中…',ctxFail:'无法加载经文，请检查网络后重试。',verseWait:'正在加载经文全文…',verseOff:'首次查看经文全文需要联网。',
+ onMap:'在地图上查看',report:'报告错误',readOn:'在 Bible Gateway 阅读',linkCopied:'链接已复制',trName:{web:'World English Bible',kjv:'King James Version',cuv:'和合本（繁体）'},
+ img:{title:'制作图片',size:'尺寸',square:'方形',story:'快拍',style:'样式',styles:['夜色','浅色','彩色','纸张'],text:'文字',full:'经文全文',short:'简述',save:'保存图片',share:'分享',saved:'图片已保存',foot:'神的应许'},
+ memo:{title:'背诵',sub:'先看经文出处，大声说出应许，再翻开核对。每天几分钟，连续打卡。',from:'背诵范围',saved:n=>`收藏（${n}）`,all:'全部应许',week:'本周应许',show:'显示应许',again:'再来',got:'我记得',of:(a,b)=>`${a} / ${b}`,done:'做得好',doneS:(k,n)=>`${n} 条中你记得 ${k} 条。`,round:'再来一轮',streak:n=>`连续 ${n} 天`,noStreak:'今天开始打卡',tapHint:'点按核对'},
+ stats:{title:'数据',sub:'本图收录的 262 条应许统计。',mapped:'条收录的应许',books:'卷书',themes:'个主题',xrefs:'条交叉引用',ot:'旧约',nt:'新约',bySec:'按圣经类别',byBook:'应许最多的书卷',byTheme:'按主题',note:'有多个主题的应许在每个主题中各计一次。点按任一条形可查看其中的应许。',bookK:'书卷'},
+ more:{explore:'探索',list:'列表视图',listS:'用简单列表查看全部应许',stats:'数据',statsS:'按书卷、类别和主题的图表',memo:'背诵',memoS:'记忆卡片与每日打卡',settings:'设置',help:'帮助',tour:'地图指南',tourS:'快速了解地图',install:'添加到主屏幕',installS:'像应用一样打开，可离线使用',installed:'已在主屏幕上',fb:'发送反馈',fbS:'报告经文错误或提出建议',ver:'经文：World English Bible、King James Version（公有领域）；和合本（公有领域）。'},
+ inst:{title:'添加到主屏幕',lead:'添加后可像应用一样全屏打开，无网络也能使用。',ios:['点 Safari 底部的分享按钮','向下滚动，点“添加到主屏幕”','点“添加”'],android:['点下方的安装，或打开浏览器菜单（⋮）','选择“安装应用”或“添加到主屏幕”'],btn:'安装'},
+ tsize:'文字大小',trans:'英文经文版本',vbList:'列表',vList:'列表视图',related:q=>`与“${q}”相关`,backL:'返回',
+ fbSubj:r=>`神的应许：${r} 有错误`,fbBody:(r,t)=>`经文：${r}\n显示为：${t}\n\n错误说明：\n`,fbSubj2:'神的应许：反馈',
+ tourTabs:['标签栏','今日应许、按心情找应许、你的收藏，以及“更多”：列表视图、数据、背诵和设置。']}};
+I2.en.data={h:'Privacy',row:'Your data',rowS:'What is kept, and where',note:'Saved only on this device. See where',
+ title:'Your data',lead:'Everything stays on this device. There is no account, and nothing you save is sent to me or anyone else.',
+ whereH:'Kept in this browser',where:'Stored in this browser’s own storage (called local storage) on this phone or computer:',
+ saved:n=>`Saved promises: ${n}`,memo:(k,s)=>`Memorise progress: ${k} known${s?`, ${s}-day streak`:''}`,settings:'Settings: theme, language, text size, Bible version',
+ offH:'Offline copy',off:'The app and the main verse of each promise are kept in the browser’s cache, so it opens without internet.',
+ netH:'When it goes online',net:'Surrounding verses and other Bible versions come from bible-api.com. Only the Bible reference is sent, like “John 3”. Nothing about you.',
+ goneH:'Good to know',gone:'Your data won’t move to another phone or browser. Clearing your browser data, or removing the home-screen app, deletes it.',
+ wipe:'Clear my data on this device',confirm:'Clear your saved promises, memorise progress and settings on this device? This can’t be undone.'};
+I2.zh.data={h:'隐私',row:'你的数据',rowS:'保存了什么，存在哪里',note:'只保存在这台设备上。查看详情',
+ title:'你的数据',lead:'所有内容都只留在这台设备上。不需要账号，你保存的内容不会发送给我或任何人。',
+ whereH:'保存在这个浏览器中',where:'存放在这台手机或电脑上浏览器自带的存储（本地存储）里：',
+ saved:n=>`收藏的应许：${n} 条`,memo:(k,s)=>`背诵进度：已记住 ${k} 条${s?`，连续 ${s} 天`:''}`,settings:'设置：外观、语言、文字大小、圣经译本',
+ offH:'离线副本',off:'应用本身和每条应许的主要经文保存在浏览器缓存中，没有网络也能打开。',
+ netH:'什么时候会联网',net:'上下文经文和其他译本来自 bible-api.com。只会发送经文出处（例如“约翰福音 3”），不会发送任何关于你的信息。',
+ goneH:'须知',gone:'数据不会同步到其他手机或浏览器。清除浏览器数据或删除主屏幕上的应用，数据也会一并删除。',
+ wipe:'清除这台设备上的数据',confirm:'要清除这台设备上的收藏、背诵进度和设置吗？此操作无法撤销。'};
+I2.en.backMap='Back to map';I2.zh.backMap='返回地图';I2.en.trans='Bible version';I2.zh.trans='圣经译本';I2.en.trOff='Works offline';I2.zh.trOff='可离线使用';I2.en.trNet='Needs internet';I2.zh.trNet='需要联网';
+I2.en.more.ver='Bible text: World English Bible, Berean Standard Bible, King James Version, American Standard Version, Bible in Basic English, and 和合本 Chinese Union Version. All public domain.';
+I2.zh.more.ver='经文：和合本（简体、繁體）及 World English Bible、Berean Standard Bible、King James Version、American Standard Version、Bible in Basic English，均为公有领域。';
+for(const l of ['en','zh'])I2[l].trName=Object.fromEntries([...TRV.en,...TRV.zh].map(x=>[x[0],x[1]]));
+for(const l of ['en','zh']){Object.assign(I18N[l],I2[l]);I18N[l].tips.list=I2[l].vList;I18N[l].tour.splice(10,0,I2[l].tourTabs)}
+I18N.en.tour[2]=['Three views','The 3D web, the arc view and a plain list. In the arc view the Bible runs left to right, Genesis to Revelation; each arc joins two promises that share a theme, and gold arcs are cross-references. The list shows every promise in Bible order.'];
+I18N.zh.tour[2]=['三种视图','3D 网络图、弧线图和简单列表。弧线图中圣经从左到右排列（创世记到启示录），每条弧线连接两条同一主题的应许，金色弧线是交叉引用。列表按圣经顺序列出全部应许。'];
+I18N.en.tour[11]=['Settings','Light, Dark or Auto, animations, map motion, auto-rotate, English or 中文, text size and Bible version.'];
+I18N.zh.tour[11]=['设置','浅色、深色或自动，界面动画，地图动效，自动旋转，English 或中文，文字大小和经文版本。'];
+T=I18N[S.lang]||I18N.en;
+
+// ---------- helpers ----------
+const DAY=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const dailyP=day=>CANONP[((day*97)%CANONP.length+CANONP.length)%CANONP.length];
+const zhNow=()=>S.lang==='zh';
+
+// ---------- Bible text ----------
+let VS=null;const CH=new Map(),BKC={"Genesis":"gen","Exodus":"exo","Leviticus":"lev","Numbers":"num","Deuteronomy":"deu","Joshua":"jos","Judges":"jdg","Ruth":"rut","1 Samuel":"1sa","2 Samuel":"2sa","1 Kings":"1ki","2 Kings":"2ki","1 Chronicles":"1ch","2 Chronicles":"2ch","Ezra":"ezr","Nehemiah":"neh","Esther":"est","Job":"job","Psalm":"psa","Proverbs":"pro","Ecclesiastes":"ecc","Song of Solomon":"sng","Isaiah":"isa","Jeremiah":"jer","Lamentations":"lam","Ezekiel":"ezk","Daniel":"dan","Hosea":"hos","Joel":"jol","Amos":"amo","Obadiah":"oba","Jonah":"jon","Micah":"mic","Nahum":"nam","Habakkuk":"hab","Zephaniah":"zep","Haggai":"hag","Zechariah":"zec","Malachi":"mal","Matthew":"mat","Mark":"mrk","Luke":"luk","John":"jhn","Acts":"act","Romans":"rom","1 Corinthians":"1co","2 Corinthians":"2co","Galatians":"gal","Ephesians":"eph","Philippians":"php","Colossians":"col","1 Thessalonians":"1th","2 Thessalonians":"2th","1 Timothy":"1ti","2 Timothy":"2ti","Titus":"tit","Philemon":"phm","Hebrews":"heb","James":"jas","1 Peter":"1pe","2 Peter":"2pe","1 John":"1jn","2 John":"2jn","3 John":"3jn","Jude":"jud","Revelation":"rev"};
+const clean=t=>String(t||'').replace(/〔[^〕]*〕/g,'').replace(/\s+/g,' ').trim();
+const trNow=()=>{if(zhNow())return TRV.zh.some(x=>x[0]===S.trz)?S.trz:'cuv-simp';return TRV.en.some(x=>x[0]===S.tr)?S.tr:'web'};
+let VP=null;
+function loadVerses(){if(VP)return VP;const el=document.getElementById('vjson');
+  if(el){try{VS=JSON.parse(el.textContent);onVerses()}catch(e){}return VP=Promise.resolve()}
+  return VP=fetch('verses.json').then(r=>r.ok?r.json():null).then(d=>{if(d){VS=d;onVerses()}}).catch(()=>{})}
+function onVerses(){if(view==='promise'&&sel)fillVerse(sel);else if(view==='today')show('today',curArg);else if(view==='memo')renderMemo()}
+function getChap(ref,tr){const c=ref.replace(/:\d+$/,''),k=tr+'|'+c;if(CH.has(k))return CH.get(k);
+  const bk=c.replace(/ \d+$/,''),p=fetch('https://bible-api.com/'+encodeURIComponent((BKC[bk]||bk)+c.slice(bk.length)+(bk==='Jude'?':1-25':''))+'?translation='+tr).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>d.verses||[]);
+  p.catch(()=>CH.delete(k));CH.set(k,p);return p}
+const vnum=ref=>+ref.match(/:(\d+)$/)[1];
+function verseNow(n){const i=OFF[trNow()];if(i===undefined)return null;return VS?.[n.id]?.[i]||null}
+function verseAsync(n){const v=verseNow(n);if(v)return Promise.resolve(v);if(!VS&&trNow() in OFF)return loadVerses().then(()=>verseNow(n)||verseAsync2(n));return verseAsync2(n)}
+function verseAsync2(n){return getChap(n.id,trNow()).then(vs=>{const x=vs.find(v=>v.verse===vnum(n.id));return x?clean(x.text):null})}
+
+// ---------- saved ----------
+let SAVED=lsGet('pog-saved',[]).filter(id=>byId[id]);
+const isSaved=id=>SAVED.includes(id);
+function toggleSave(id){if(isSaved(id)){SAVED=SAVED.filter(x=>x!==id);toast(T.removed)}else{SAVED.unshift(id);toast(T.savedTo,true)}lsSet('pog-saved',SAVED);
+  document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(b=>{const on=isSaved(id);b.classList.toggle('on',on);b.querySelector('span').textContent=on?T.savedB:T.save;b.setAttribute('aria-pressed',on)})}
+
+// ---------- share / copy / report ----------
+const shareText=(n,v)=>`${n.label} — ${v||n.text}`;
+async function shareP(n){const v=await verseAsync(n).catch(()=>null),url=SITE+'#p='+encodeURIComponent(n.id),text=shareText(n,v);
+  if(navigator.share){try{await navigator.share({title:T.title,text,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast(T.linkCopied,true)}catch(e){toast(T.copyBlocked)}}
+async function copyP(n){const v=await verseAsync(n).catch(()=>null);try{await navigator.clipboard.writeText(shareText(n,v));toast(T.copiedX(n.label),true)}catch(e){toast(T.copyBlocked)}}
+const HASFB=!FB.startsWith('__');const mailto=(s,b='')=>`mailto:${FB}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b)}`;
+
+// ---------- read aloud ----------
+let speaking=null;
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}speaking=null;document.querySelectorAll('[data-tts]').forEach(b=>{b.innerHTML=ICON.speak+`<span>${T.listen}</span>`})}
+async function speak(n,btn){if(!('speechSynthesis' in window))return;if(speaking===n.id){stopSpeak();return}stopSpeak();
+  const v=verseNow(n)||await verseAsync(n).catch(()=>null),u=new SpeechSynthesisUtterance(`${n.label}. ${v||n.text}`),lang=zhNow()?'zh':'en';
+  u.lang=lang==='zh'?'zh-CN':'en-US';const vo=speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith(lang));if(vo.length)u.voice=vo.find(x=>/samantha|daniel|karen|ting|meijia|google/i.test(x.name))||vo[0];
+  u.rate=.95;u.onend=u.onerror=()=>{if(speaking===n.id)stopSpeak()};speaking=n.id;if(btn)btn.innerHTML=ICON.stop+`<span>${T.stop}</span>`;speechSynthesis.speak(u)}
+
+// ---------- promise view ----------
+const acts5=n=>`<div class="acts5"><button data-save="${esc(n.id)}" class="${isSaved(n.id)?'on':''}" aria-pressed="${isSaved(n.id)}">${ICON.heart}<span>${isSaved(n.id)?T.savedB:T.save}</span></button><button data-act="share" data-id2="${esc(n.id)}">${ICON.share}<span>${T.share}</span></button><button data-act="img" data-id2="${esc(n.id)}">${ICON.image}<span>${T.image}</span></button><button data-act="tts" data-tts data-id2="${esc(n.id)}">${speaking===n.id?ICON.stop:ICON.speak}<span>${speaking===n.id?T.stop:T.listen}</span></button><button data-act="copy" data-id2="${esc(n.id)}">${ICON.copy}<span>${T.copy}</span></button></div>`;
+promiseHTML=function(n){
+  const i=CANONP.indexOf(n),a=CANONP[i-1],b=CANONP[i+1],themes=[n.cat,...n.also].map(k=>byId[k]),kin=[...n.nb].filter(x=>x.kind==='p').sort((x,y)=>x.ord-y.ord);
+  const nPr=vmode==='arc'?(buildArcs(),ARCS.filter(A=>!A.x&&(A.a===n||A.b===n)).length):0,nX=n.xr.length,pNote=anote(T.anoteP(nPr,nX),col(n));
+  return `${back()}<div class="kicker"><i style="background:${col(n)}"></i>${esc(byId[n.cat].label)}</div><h2>${esc(n.label)}</h2>${pNote}<p class="ptext" data-peek>${esc(n.text)}</p>
+  <div class="vq" id="vq"><p class="wait">${T.verseWait}</p></div>
+  ${acts5(n)}
+  ${tab!=='map'||vmode==='list'?`<button class="btnw" data-act="onmap" data-id2="${esc(n.id)}">${ICON.map}${T.onMap}</button>`:''}
+  <div class="stepper"><button ${a?`data-id="${esc(a.id)}"`:'disabled'} aria-label="Earlier promise">${ICON.left}<span>${T.earlier}<b>${a?esc(a.label):'—'}</b></span></button><div class="pos"><span><b>${i+1}</b><br>${T.of} ${CANONP.length}</span></div><button ${b?`data-id="${esc(b.id)}"`:'disabled'} aria-label="Later promise"><span>${T.later}<b>${b?esc(b.label):'—'}</b></span>${ICON.right}</button></div>
+  <h3>${T.themes}</h3><div class="tchips">${themes.map(t=>`<button class="chip" data-id="${t.id}"><i style="background:${col(t)}"></i>${esc(t.label)}</button>`).join('')}</div>
+  ${n.xr.length?`<h3>${T.xrefs}</h3><div class="group xrow">${[...n.xr].sort((a,b)=>a.ord-b.ord).map(row).join('')}</div>`:''}
+  ${kin.length?`<h3>${esc(T.alsoIn(bookL(book(n.id))))}</h3><div class="group">${kin.map(row).join('')}</div>`:''}
+  <div class="links"><a href="${gw(n.id)}" target="_blank" rel="noopener">${ICON.book}${T.readOn}</a>${HASFB?`<a href="${mailto(T.fbSubj(n.id),T.fbBody(n.id,n.text))}">${ICON.flag}${T.report}</a>`:''}</div>`};
+let ctxOpen=false;
+function fillVerse(n){const el=$('vq');if(!el||sel!==n)return;const tr=trNow(),v=verseNow(n);
+  const foot=()=>`<div class="tr"><span>${T.trName[tr]}</span><button data-act="ctx">${ctxOpen?T.hideCtx:T.showCtx}</button></div><div id="ctxBox"></div>`;
+  if(v){el.innerHTML=`<p>${esc(v)}</p>${foot()}`;if(ctxOpen)fillCtx(n);return}
+  el.innerHTML=`<p class="wait">${T.verseWait}</p>`;
+  verseAsync(n).then(t=>{if(sel!==n||!$('vq'))return;$('vq').innerHTML=t?`<p>${esc(t)}</p>${foot()}`:`<p class="wait">${T.verseOff}</p>`;if(t&&ctxOpen)fillCtx(n)})
+   .catch(()=>{if(sel===n&&$('vq'))$('vq').innerHTML=`<p class="wait">${T.verseOff}</p>`})}
+function fillCtx(n){const box=$('ctxBox');if(!box)return;box.innerHTML=`<div class="ctx">${T.loading}</div>`;const v0=vnum(n.id);
+  getChap(n.id,trNow()).then(vs=>{if(sel!==n||!$('ctxBox'))return;const part=vs.filter(x=>x.verse>=v0-3&&x.verse<=v0+3);
+    $('ctxBox').innerHTML=`<div class="ctx">${part.map(x=>{const t=`<sup>${x.verse}</sup>${esc(clean(x.text))}`;return x.verse===v0?`<mark>${t}</mark>`:t}).join(' ')}</div>`})
+  .catch(()=>{if($('ctxBox'))$('ctxBox').innerHTML=`<div class="ctx">${T.ctxFail}</div>`})}
+
+// ---------- tabs + navigation stack ----------
+let tab='map',stack=[],curArg=null;const mapState={v:'overview',n:null,stack:[]};
+const pageMode=()=>!side()&&(tab!=='map'||vmode==='list');
+const rootView=()=>vmode==='list'?'browse':'overview';
+const PAGES=['today','feel','saved','more','memo','stats','mood','bookl'];
+function argOf(){return view==='group'?filter?.slice(2):view==='promise'||view==='hub'?sel:curArg}
+function nav2(v,n){stack.push({v:view,n:argOf()});if(stack.length>40)stack.shift();show(v,n)}
+function goBack(){stopSpeak();if(stack.length){const p=stack.pop();
+    if(p.v==='hub'&&p.n){filter=p.n.id;updateChips()}else if(p.v==='group'&&p.n){filter='g:'+p.n;updateChips()}else if(p.v==='overview'||p.v==='browse'){filter=null;updateChips()}
+    if(p.v==='search'&&!query){show(tab==='map'?rootView():tab);return}
+    show(p.v,p.n);if(p.v==='promise'&&p.n)focus(p.n);else if(p.v==='overview')focus(null);updCap()}
+  else if(tab!=='map')show(tab);else home()}
+function setTab(t){if(t===tab){stack=[];if(t==='map'){if(vmode==='list'){exitList();return}home()}else show(t);return}
+  stopSpeak();closePop();endAnn();hideArcInfo();if(modal.classList.contains('on'))closeModal();
+  if(tab==='map')Object.assign(mapState,{v:view,n:argOf(),stack});
+  tab=t;root.dataset.tab=t;for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.tab===t);
+  setTitle();
+  if(t==='map'){stack=mapState.stack||[];let v=mapState.v;if(PAGES.includes(v)||(v==='search'&&!query))v=rootView();show(v,mapState.n);if(!side())setSheet(view==='overview'?'peek':'half')}
+  else{stack=[];show(t)}
+  if(t==='today'){S.seen=DAY();save()}updDot();dirty=true}
+function setTitle(){document.querySelector('.ttl h1').textContent=T.title}
+function updDot(){$('tabs').querySelector('[data-tab=today] .dot').classList.toggle('on',S.seen!==DAY()&&tab!=='today')}
+function tabLabels(){for(const b of $('tabs').children)b.querySelector('span').textContent=T.tabs[b.dataset.tab];setTitle()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
+
+// ---------- today ----------
+function todayHTML(){const d=DAY(),n=curArg?.kind==='p'?curArg:dailyP(d),isToday=n===dailyP(d),v=verseNow(n),c=col(n);
+  const wk=[1,2,3,4,5,6].map(k=>dailyP(d-k)),st=memoStreak();
+  return `<h1 class="pageh">${T.tabT.today}</h1><p class="lede">${T.dateF(new Date())}</p>
+  <div class="today" style="--tc:${c}"><div class="k"><i></i>${isToday?T.todayK:T.random}</div><h2>${esc(n.label)}</h2>
+   ${v?`<p class="vt">${esc(v)}</p><p class="sh">${esc(n.text)}</p>`:`<p class="vt">${esc(n.text)}</p>`}${acts5(n)}
+   <button class="btnw" data-id="${esc(n.id)}" style="background:var(--fill);margin-top:4px">${ICON.book}${T.read}</button></div>
+  <button class="mini" data-act="another"><span class="ic" style="background:#5e5ce6">${ICON.shuffle}</span><span><b>${T.another}</b></span>${ICON.chev}</button>
+  <button class="mini" data-act="memo"><span class="ic" style="background:#ff9f0a">${ICON.cards}</span><span><b>${T.memo.title}</b><small>${st?T.memo.streak(st):T.memo.noStreak}</small></span>${ICON.chev}</button>
+  <h3>${T.earlierWk}</h3><div class="group">${wk.map(row).join('')}</div>`}
+
+// ---------- feel ----------
+const MOODS=[['worried','😟',['peace','rest','pres','prov'],['1 Peter 5:7','Philippians 4:7','John 14:27','Isaiah 26:3','Matthew 6:33','Psalm 55:22']],
+ ['afraid','😨',['prot','str','pres'],['Isaiah 41:10','Joshua 1:9','Psalm 23:4','Deuteronomy 31:6','Psalm 91:1','Psalm 27:1']],
+ ['sick','🤒',['heal','str','pray'],['Isaiah 53:5','Psalm 103:3','Jeremiah 30:17','James 5:15','Exodus 15:26','Psalm 41:3']],
+ ['lonely','🫂',['pres','love'],['Hebrews 13:5','Matthew 28:20','Psalm 27:10','Deuteronomy 31:6','Isaiah 43:2','Psalm 68:6']],
+ ['grieving','💧',['heal','heaven','hope'],['Psalm 34:18','Matthew 5:4','Revelation 21:4','Psalm 147:3','John 11:25','Isaiah 61:3']],
+ ['guilty','🙇',['forg','sal','love'],['1 John 1:9','Romans 8:1','Psalm 103:12','Isaiah 1:18','Isaiah 43:25','Micah 7:19']],
+ ['tired','😮‍💨',['rest','str'],['Matthew 11:28','Isaiah 40:31','Isaiah 40:29','Exodus 33:14','Psalm 23:2','Hebrews 4:9']],
+ ['money','💸',['prov','pray'],['Philippians 4:19','Matthew 6:33','Psalm 23:1','Malachi 3:10','Luke 6:38','Matthew 6:26']],
+ ['lost','🧭',['guide','pray'],['Proverbs 3:6','James 1:5','Psalm 32:8','Isaiah 30:21','Psalm 37:23','Isaiah 58:11']],
+ ['hope','🌅',['hope','love','cov'],['Jeremiah 29:11','Romans 8:28','Lamentations 3:22','Isaiah 40:31','Romans 15:13','Philippians 1:6']],
+ ['weak','🪨',['str','spirit','hope'],['2 Corinthians 12:9','1 Corinthians 10:13','Philippians 4:13','Isaiah 41:10','Habakkuk 3:19','Psalm 18:32']],
+ ['family','👨‍👩‍👧',['fam','pray','prot'],['Acts 16:31','Proverbs 22:6','Isaiah 54:13','Psalm 112:2','Isaiah 44:3','Deuteronomy 7:9']],
+ ['thankful','🙏',['reward','love','cov'],['James 1:17','Psalm 84:11','Numbers 6:24','Deuteronomy 28:2','Psalm 1:3','Lamentations 3:22']],
+ ['death','🕊️',['heaven','sal'],['John 11:25','John 14:2','1 Thessalonians 4:17','Revelation 21:4','1 Corinthians 15:52','John 5:24']]];
+const MB=Object.fromEntries(MOODS.map(m=>[m[0],m]));
+function moodList(k){const [,,th,top]=MB[k],tp=top.filter(r=>byId[r]),sc=n=>{let s=0;th.forEach((t,i)=>{const w=th.length-i;if(n.cat===t)s+=w*1.5;else if(n.also.includes(t))s+=w});return s};
+  return[...tp.map(r=>byId[r]),...P.filter(n=>!tp.includes(n.id)&&sc(n)>0).sort((a,b)=>sc(b)-sc(a)||a.ord-b.ord)]}
+function feelHTML(){return `<h1 class="pageh">${T.tabT.feel}</h1><p class="lede">${T.feelSub}</p><div class="moods">${MOODS.map(([k,em],i)=>`<button class="mood" data-mood="${k}" style="--d:${i}"><span class="em" aria-hidden="true">${em}</span><span>${T.moods[k][0]}</span></button>`).join('')}</div>`}
+function moodHTML(k){const L=moodList(k),m=MB[k];return `${back()}<div class="kicker"><span aria-hidden="true">${m[1]}</span>${T.tabs.feel}</div><h2 data-peek>${T.moods[k][1]}</h2><p class="sub">${T.moodSub(L.length)}</p><div class="group">${L.map(row).join('')}</div>`}
+
+// ---------- saved ----------
+function savedHTML(){const L=SAVED.map(id=>byId[id]).filter(Boolean);
+  if(!L.length)return `<h1 class="pageh">${T.tabT.saved}</h1><div class="today" style="--tc:#ff375f;text-align:center;padding:28px 18px"><div style="color:#ff375f;display:grid;place-items:center;margin-bottom:6px">${ICON.heart.replace('class="i"','class="i" style="width:40px;height:40px"')}</div><h2 style="font-size:19px">${T.savedNone}</h2><p class="sh" style="margin:0">${T.savedNoneS}</p></div><button class="btnw pri" data-act="feel">${ICON.feel}${T.tabT.feel}</button>${dataNote()}`;
+  return `<h1 class="pageh">${T.tabT.saved}</h1><p class="lede">${T.savedN(L.length)}</p><div class="group">${L.map(n=>row(n).replace(ICON.chev,ICON.heart.replace('class="i"','class="i hrt"')+ICON.chev)).join('')}</div>
+  <button class="btnw" data-act="memo" data-src="saved">${ICON.cards}${T.practise}</button>${dataNote()}`}
+
+// ---------- memorise ----------
+let MEMO=lsGet('pog-memo',{days:[],known:{}}),deck=null;
+function memoStreak(){const s=new Set(MEMO.days);let d=DAY();if(!s.has(d))d--;let k=0;while(s.has(d)){k++;d--}return k}
+function newDeck(src){const pool=src==='saved'?SAVED.map(id=>byId[id]).filter(Boolean):src==='week'?[0,1,2,3,4,5,6].map(k=>dailyP(DAY()-k)):[...P];
+  const a=[...new Set(pool)];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  deck={src,cards:a.slice(0,10),i:0,shown:false,known:0,total:Math.min(10,a.length),done:false}}
+function memoHTML(){const ns=SAVED.length;if(!deck||(deck.src==='saved'&&!ns))newDeck(ns>=3?'saved':'all');const st=memoStreak();
+  return `${back()}<h1 class="pageh">${T.memo.title}</h1><p class="lede">${T.memo.sub}</p>
+  <div style="margin-bottom:6px"><span class="streak" id="memoSt">🔥 ${st?T.memo.streak(st):T.memo.noStreak}</span></div>
+  <div class="lbl">${T.memo.from}</div><div class="pills" id="memoSrc">${[['saved',T.memo.saved(ns)],['week',T.memo.week],['all',T.memo.all]].map(([k,l])=>`<button data-src="${k}" aria-pressed="${k===deck.src}" ${k==='saved'&&!ns?'disabled style="opacity:.4"':''}>${l}</button>`).join('')}</div>
+  <div id="memoBox"></div>`}
+function renderMemo(){const box=$('memoBox');if(!box)return;const d=deck;{const st=memoStreak(),el=$('memoSt');if(el)el.textContent='🔥 '+(st?T.memo.streak(st):T.memo.noStreak)}
+  if(d.done||d.i>=d.cards.length){d.done=true;box.innerHTML=`<div class="flash"><div style="font-size:40px">🎉</div><h2>${T.memo.done}</h2><p style="font-family:inherit;font-size:16px;color:var(--ink2)">${T.memo.doneS(d.known,d.total)}</p><span class="streak">🔥 ${T.memo.streak(memoStreak())}</span></div><button class="btnw pri" data-act="memoNew">${T.memo.round}</button>`;return}
+  const n=d.cards[d.i],v=verseNow(n);
+  box.innerHTML=`<div class="prog"><i style="width:${d.known/d.total*100}%"></i></div><div class="sub" style="text-align:right">${T.memo.of(Math.min(d.known+1,d.total),d.total)}</div>
+   <button class="flash" data-act="memoShow" style="width:100%"><div class="k"><i style="background:${col(n)}"></i>${esc(byId[n.cat].label)}</div><h2>${esc(n.label)}</h2>${d.shown?`<p>${esc(v||n.text)}</p>`:`<span class="hint">${T.memo.tapHint}</span>`}</button>
+   ${d.shown?`<div class="two"><button class="btnw" data-act="memoAgain">${T.memo.again}</button><button class="btnw pri" data-act="memoGot">${T.memo.got}</button></div>`:`<button class="btnw pri" data-act="memoShow">${T.memo.show}</button>`}`}
+function memoMark(ok){const d=deck,n=d.cards[d.i];if(ok){d.known++;MEMO.known[n.id]=(MEMO.known[n.id]||0)+1;d.i++}else{d.cards.splice(d.i,1);d.cards.push(n)}d.shown=false;
+  if(ok&&!MEMO.days.includes(DAY())){MEMO.days.push(DAY());MEMO.days=MEMO.days.slice(-400)}lsSet('pog-memo',MEMO);
+  if(d.i>=d.cards.length)d.done=true;renderMemo()}
+
+// ---------- stats ----------
+function statsHTML(){const ot=P.filter(n=>CANON.indexOf(book(n.id))<39).length,nt=P.length-ot;
+  const secs=GENRE.map((g,i)=>({i,n:P.filter(p=>{const b=CANON.indexOf(book(p.id));return b>=g[0]&&b<=g[1]}).length})).filter(x=>x.n),smax=Math.max(...secs.map(x=>x.n));
+  const bks=CANON.map((b,i)=>({b,n:BPC[i]})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,12),bmax=bks[0].n;
+  const ths=Object.keys(CATS).map(k=>({k,n:tcount(k)})).sort((a,b)=>b.n-a.n);
+  const bar=(lab,dot,n,max,attr,d)=>`<button class="sbar" ${attr} title="${esc(lab)}: ${n}" style="--d:${d}"><span class="lb">${dot?`<i style="background:${dot}"></i>`:''}${esc(lab)}</span><span class="tr2"><i style="width:${n/max*100}%;--bc:${dot||pal.blue}"></i></span><em>${n}</em></button>`;
+  return `${back()}<h1 class="pageh">${T.stats.title}</h1><p class="lede">${T.stats.sub}</p>
+  <div class="kpis"><div><b>${P.length}</b><span>${T.stats.mapped}</span></div><div><b>${NBOOKS}</b><span>${T.stats.books}</span></div><div><b>${NCATS}</b><span>${T.stats.themes}</span></div><div><b>${XA.length}</b><span>${T.stats.xrefs}</span></div></div>
+  <h3>${T.stats.ot} · ${T.stats.nt}</h3><div class="bars" style="padding:10px 12px"><div class="split" role="img" aria-label="${T.stats.ot} ${ot}, ${T.stats.nt} ${nt}"><i style="width:${ot/P.length*100}%;background:${pal.yellow}"></i><i style="flex:1;background:${pal.blue}"></i></div><div class="splitL"><span><b>${ot}</b> ${T.stats.ot} · ${Math.round(ot/P.length*100)}%</span><span><b>${nt}</b> ${T.stats.nt} · ${Math.round(nt/P.length*100)}%</span></div></div>
+  <h3>${T.stats.bySec}</h3><div class="bars">${secs.map((x,j)=>bar(T.genres[x.i],bookCol(GENRE[x.i][0]),x.n,smax,`data-sec="${x.i}"`,j)).join('')}</div>
+  <h3>${T.stats.byBook}</h3><div class="bars">${bks.map((x,j)=>bar(bookL(x.b),null,x.n,bmax,`data-book="${esc(x.b)}"`,j)).join('')}</div>
+  <h3>${T.stats.byTheme}</h3><div class="bars">${ths.map((x,j)=>bar(byId[x.k].label,col(byId[x.k]),x.n,ths[0].n,`data-id="${x.k}"`,j)).join('')}</div>
+  <p class="note">${T.stats.note}</p>`}
+function bookListHTML(a){if(a.startsWith('sec:')){const g=GENRE[+a.slice(4)];return listHTML(T.stats.bySec,esc(T.genres[+a.slice(4)]),P.filter(p=>{const b=CANON.indexOf(book(p.id));return b>=g[0]&&b<=g[1]}),bookCol(g[0]))}
+  return listHTML(T.stats.bookK,esc(bookL(a)),P.filter(p=>book(p.id)===a))}
+
+// ---------- more ----------
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
+const lrow=(act,ic,bg,b,s,href)=>`${href?`<a class="lrow" href="${href}">`:`<button class="lrow" data-act="${act}">`}<span class="ic" style="background:${bg}">${ic}</span><span><b>${b}</b>${s?`<small>${s}</small>`:''}</span>${ICON.chev}${href?'</a>':'</button>'}`;
+function moreHTML(){const M=T.more;return `<h1 class="pageh">${T.tabT.more}</h1>
+  <h3>${M.explore}</h3><div class="lgroup">${lrow('list',ICON.list,'#30b0c7',M.list,M.listS)}${lrow('stats',ICON.chart,'#34c759',M.stats,M.statsS)}${lrow('memo',ICON.cards,'#ff9f0a',M.memo,M.memoS)}</div>
+  <h3>${M.settings}</h3><div id="popSlot"></div>
+  <h3>${M.help}</h3><div class="lgroup">${lrow('tour',ICON.help,'#007aff',M.tour,M.tourS)}${lrow('install',ICON.install,'#5e5ce6',M.install,standalone()?M.installed:M.installS)}${HASFB?lrow('',ICON.mail,'#ff3b30',M.fb,M.fbS,mailto(T.fbSubj2)):''}</div>
+  <h3>${T.data.h}</h3><div class="lgroup">${lrow('data',ICON.lock,'#8e8e93',T.data.row,T.data.rowS)}</div>
+  <p class="note">${T.note}</p><p class="note">${M.ver}</p>`}
+function mountPop(on){const slot=$('popSlot');if(on&&slot){pop.classList.remove('on');pop.classList.add('inl');slot.appendChild(pop)}else if(pop.classList.contains('inl')){pop.classList.remove('inl');document.body.appendChild(pop)}}
+
+// ---------- leaving list view ----------
+const listBar=()=>`<button class="lback" data-act="exitList"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${T.backMap}</button>`;
+function exitList(){if(vmode!=='list')return;setView(preList&&preList!=='list'?preList:'web')}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&vmode==='list'&&!modal.classList.contains('on')&&!(document.activeElement&&document.activeElement.id==='q'))exitList()});
+
+// ---------- your data ----------
+const dataNote=()=>`<button class="dnote" data-act="data">${ICON.lock}<span>${T.data.note}</span></button>`;
+function dataModal(){const D=T.data,st=memoStreak();
+  openModal(D.title,`<p class="lede">${D.lead}</p>
+  <div class="dsec"><b>${D.whereH}</b><p>${D.where}</p><ul>
+   <li>${D.saved(SAVED.length)}</li><li>${D.memo(Object.keys(MEMO.known||{}).length,st)}</li><li>${D.settings}</li></ul></div>
+  <div class="dsec"><b>${D.offH}</b><p>${D.off}</p></div>
+  <div class="dsec"><b>${D.netH}</b><p>${D.net}</p></div>
+  <div class="dsec"><b>${D.goneH}</b><p>${D.gone}</p></div>
+  <button class="btnw warn" id="wipeBtn">${D.wipe}</button>`);$('wipeBtn').onclick=wipeData}
+async function wipeData(){if(!confirm(T.data.confirm))return;
+  try{['pog-saved','pog-memo','pog-settings-v1','pog-rot'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{for(const k of await caches.keys())if(k.startsWith('pog-'))await caches.delete(k)}catch(e){}
+  try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}
+  location.href=location.pathname}
+
+// ---------- modal ----------
+document.body.insertAdjacentHTML('beforeend',`<div id="modal" role="dialog" aria-modal="true"><div class="mback"></div><div class="mcard"><div class="mhead"><b id="mT"></b><button id="mX" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="mbody" id="mB"></div></div></div>`);
+const modal=$('modal');function openModal(t,h){$('mT').textContent=t;$('mB').innerHTML=h;modal.classList.add('on')}
+function closeModal(){modal.classList.remove('on');$('mB').innerHTML=''}
+$('mX').onclick=closeModal;modal.querySelector('.mback').onclick=closeModal;addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))closeModal()});
+function installModal(){const ua=navigator.userAgent,ios=!/android/i.test(ua)&&(/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)),I=T.inst;
+  openModal(I.title,`<p class="lede">${I.lead}</p><ol class="steps">${(ios?I.ios:I.android).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${!ios&&bip?`<button class="btnw pri" id="instGo">${ICON.install}${I.btn}</button>`:''}`);
+  const g=$('instGo');if(g)g.onclick=async()=>{bip.prompt();await bip.userChoice.catch(()=>{});bip=null;closeModal()}}
+
+// ---------- image maker ----------
+const IMG={size:'sq',style:0,full:true};
+async function imgModal(n){const v=await verseAsync(n).catch(()=>null),I=T.img;
+  const sty=['#151a24','#f4f1ea',PAL.dark[n.cn],'#fbf6ea'];
+  openModal(I.title,`<canvas id="imgC" class="imgprev"></canvas>
+   <div class="lbl">${I.size}</div><div class="mseg" id="imSz"><button data-v="sq">${I.square}</button><button data-v="st">${I.story}</button></div>
+   ${v?`<div class="lbl">${I.text}</div><div class="mseg" id="imTx"><button data-v="1">${I.full}</button><button data-v="0">${I.short}</button></div>`:''}
+   <div class="lbl">${I.style}</div><div class="sw2" id="imSt">${sty.map((c,i)=>`<button data-v="${i}" aria-label="${I.styles[i]}" title="${I.styles[i]}" style="background:${c}"></button>`).join('')}</div>
+   <div class="two" style="margin-top:12px"><button class="btnw" id="imSave">${ICON.install}${I.save}</button><button class="btnw pri" id="imShare">${ICON.share}${I.share}</button></div>`);
+  const sync=()=>{for(const b of $('imSz').children)b.setAttribute('aria-pressed',b.dataset.v===IMG.size);if($('imTx'))for(const b of $('imTx').children)b.setAttribute('aria-pressed',b.dataset.v===(IMG.full?'1':'0'));for(const b of $('imSt').children)b.setAttribute('aria-pressed',+b.dataset.v===IMG.style);drawImg(n,v)};
+  $('imSz').onclick=e=>{const b=e.target.closest('button');if(b){IMG.size=b.dataset.v;sync()}};if($('imTx'))$('imTx').onclick=e=>{const b=e.target.closest('button');if(b){IMG.full=b.dataset.v==='1';sync()}};
+  $('imSt').onclick=e=>{const b=e.target.closest('button');if(b){IMG.style=+b.dataset.v;sync()}};
+  const blob=()=>new Promise(r=>$('imgC').toBlob(r,'image/png')),fname=`${n.id.replace(/[^\w]+/g,'-')}.png`;
+  $('imSave').onclick=async()=>{const b=await blob(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(I.saved,true)};
+  $('imShare').onclick=async()=>{const b=await blob(),f=new File([b],fname,{type:'image/png'});
+    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:n.label})}catch(e){}}else $('imSave').click()};
+  sync()}
+function drawImg(n,v){const c=$('imgC'),W2=1080,H2=IMG.size==='st'?1920:1080;c.width=W2;c.height=H2;const g=c.getContext('2d'),tc=PAL.dark[n.cn],st=IMG.style,zh=zhNow();
+  const ink=st===0||st===2?'#ffffff':'#1d1b17',sub=st===0?'rgba(235,235,245,.62)':st===2?'rgba(255,255,255,.82)':'rgba(40,36,30,.6)';
+  if(st===0){const gr=g.createLinearGradient(0,0,0,H2);gr.addColorStop(0,'#0e1118');gr.addColorStop(1,'#1c2333');g.fillStyle=gr;g.fillRect(0,0,W2,H2);
+    const rg=g.createRadialGradient(W2*.85,H2*.12,0,W2*.85,H2*.12,W2*.8);rg.addColorStop(0,tc+'66');rg.addColorStop(1,tc+'00');g.fillStyle=rg;g.fillRect(0,0,W2,H2)}
+  else if(st===1){g.fillStyle='#f4f1ea';g.fillRect(0,0,W2,H2);const rg=g.createRadialGradient(W2*.9,H2*.08,0,W2*.9,H2*.08,W2*.7);rg.addColorStop(0,tc+'55');rg.addColorStop(1,tc+'00');g.fillStyle=rg;g.fillRect(0,0,W2,H2)}
+  else if(st===2){const gr=g.createLinearGradient(0,0,W2,H2);gr.addColorStop(0,tc);gr.addColorStop(1,PAL.light[n.cn]);g.fillStyle=gr;g.fillRect(0,0,W2,H2);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,0,W2,H2)}
+  else{g.fillStyle='#fbf6ea';g.fillRect(0,0,W2,H2);g.strokeStyle='rgba(60,50,30,.25)';g.lineWidth=3;g.strokeRect(40,40,W2-80,H2-80)}
+  {let sd=(n.ord%2147483646)+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;const pts=[];for(let i=0;i<26;i++)pts.push([W2*(.55+r()*.45),H2*(.03+r()*.2),2+r()*5]);
+    g.globalAlpha=st===3?.2:.32;g.strokeStyle=st===2?'#fff':tc;g.lineWidth=1.5;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){if(Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1])<170){g.beginPath();g.moveTo(pts[i][0],pts[i][1]);g.lineTo(pts[j][0],pts[j][1]);g.stroke()}}
+    g.fillStyle=st===2?'#fff':tc;for(const p of pts){g.beginPath();g.arc(p[0],p[1],p[2],0,7);g.fill()}g.globalAlpha=1}
+  const text=IMG.full&&v?v:n.text,serif=`"New York","Iowan Old Style",Georgia,"Songti SC","STSong",serif`,M=IMG.size==='st'?110:96,boxW=W2-M*2,top=H2*(IMG.size==='st'?.28:.27),maxH=H2*.5;
+  const wrap=t=>{const out=[];let line='';for(const tok of (zh?[...t]:t.split(' '))){const tr=line?(zh?line+tok:line+' '+tok):tok;if(g.measureText(tr).width>boxW&&line){out.push(line);line=tok}else line=tr}if(line)out.push(line);return out};
+  let fs=IMG.size==='st'?76:68,lines;for(;fs>30;fs-=2){g.font=`500 ${fs}px ${serif}`;lines=wrap((zh?'「':'“')+text+(zh?'」':'”'));if(lines.length*fs*1.36<=maxH)break}
+  g.fillStyle=ink;g.textBaseline='top';g.textAlign='left';const th=lines.length*fs*1.36,y0=top+(maxH-th)/2;lines.forEach((l,i)=>g.fillText(l,M,y0+i*fs*1.36));
+  const ry=y0+th+fs*.7;g.fillStyle=st===2?'#fff':tc;g.beginPath();g.arc(M+11,ry+24,11,0,7);g.fill();
+  g.font=`700 46px ${FONTS}`;g.fillStyle=ink;g.fillText(n.label,M+36,ry);
+  g.font=`500 30px ${FONTS}`;g.fillStyle=sub;g.fillText(IMG.full&&v?T.trName[trNow()]:byId[n.cat].label,M+36,ry+60);
+  g.font=`600 30px ${FONTS}`;g.fillText(T.img.foot,M,H2-M+10)}
+
+// ---------- show(): pages + search ----------
+const show0=show;
+show=function(v,n){if(v!=='more')mountPop(false);if(v!=='promise')ctxOpen=false;
+  if(PAGES.includes(v)){view=v;curArg=n??null;sel=null;
+    const h=v==='today'?todayHTML():v==='feel'?feelHTML():v==='saved'?savedHTML():v==='more'?moreHTML():v==='memo'?memoHTML():v==='stats'?statsHTML():v==='mood'?moodHTML(n):bookListHTML(n);
+    panel.innerHTML=`<div class="view">${h}</div>`;panel.scrollTop=0;if(v==='more')mountPop(true);if(v==='memo')renderMemo();dirty=true;sizeSheet();return}
+  if(v==='search'){view='search';sel=null;curArg=null;const m=P.filter(x=>x.match).sort((a,b)=>a.ord-b.ord),r=P.filter(x=>x.rel).sort((a,b)=>b.relS-a.relS||a.ord-b.ord);
+    panel.innerHTML=`<div class="view"><div class="kicker">${T.searchK}</div><h2 data-peek>${m.length||!r.length?T.results(m.length):esc(T.related(q.value.trim()))}</h2>${m.length?`<div class="group">${m.map(row).join('')}</div>`:(r.length?'':`<div class="group"><div class="row"><span><small>${T.none}</small></span></div></div>`)}${r.length?`<h3>${m.length?esc(T.related(q.value.trim()))+' · ':''}${r.length} ${T.promises}</h3><div class="group">${r.map(row).join('')}</div>`:''}</div>`;
+    panel.scrollTop=0;dirty=true;if(pageMode())setSheet('full');else if(sheetState==='peek')setSheet('half');return}
+  curArg=null;show0(v,n);if(v==='promise'&&n)fillVerse(n);if(v==='browse'&&vmode==='list'){groupBooks();if(!stack.length){const bk=panel.querySelector('#back');if(bk)bk.outerHTML=listBar();else panel.firstElementChild?.insertAdjacentHTML('afterbegin',listBar())}}sizeSheet()};
+function sizeSheet(){if(pageMode())setSheet('full');else if(tab==='map'&&view==='overview')setSheet('peek')}
+function groupBooks(){const g=panel.querySelector('.group');if(!g||!asc)return;let last='';for(const r of [...g.children]){const n=byId[r.dataset.id];if(!n)continue;const b=book(n.id);if(b!==last){last=b;r.insertAdjacentHTML('beforebegin',`<div class="bookh">${esc(bookL(b))}</div>`)}}}
+
+// ---------- panel clicks for new bits (capture, before the old handler) ----------
+panel.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
+  if(b.id==='back'){e.stopImmediatePropagation();goBack();return}
+  const a=b.dataset.act,id=b.dataset.id2,n=id&&byId[id];
+  if(b.dataset.save){e.stopImmediatePropagation();toggleSave(b.dataset.save);return}
+  if(b.dataset.mood){e.stopImmediatePropagation();nav2('mood',b.dataset.mood);return}
+  if(b.dataset.book){e.stopImmediatePropagation();nav2('bookl',b.dataset.book);return}
+  if(b.dataset.sec){e.stopImmediatePropagation();nav2('bookl','sec:'+b.dataset.sec);return}
+  if(b.dataset.src&&b.closest('#memoSrc')){e.stopImmediatePropagation();newDeck(b.dataset.src);for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);renderMemo();return}
+  if(b.id==='orderBtn'){e.stopImmediatePropagation();filter=null;updateChips();nav2('browse');return}
+  if(!a)return;e.stopImmediatePropagation();e.preventDefault();
+  if(a==='share'&&n)shareP(n);else if(a==='copy'&&n)copyP(n);else if(a==='img'&&n)imgModal(n);else if(a==='tts'&&n)speak(n,b);
+  else if(a==='onmap'&&n){if(vmode==='list')setView('web',true);if(tab!=='map')setTab('map');stack=[];show('overview');go(n)}
+  else if(a==='ctx'){ctxOpen=!ctxOpen;b.textContent=ctxOpen?T.hideCtx:T.showCtx;if(ctxOpen)fillCtx(sel);else $('ctxBox').innerHTML=''}
+  else if(a==='another'){let k;do{k=P[Math.floor(Math.random()*P.length)]}while(k===curArg);show('today',k)}
+  else if(a==='memo'){if(b.dataset.src)newDeck(b.dataset.src);nav2('memo')}
+  else if(a==='memoShow'){deck.shown=true;renderMemo()}else if(a==='memoGot')memoMark(true);else if(a==='memoAgain')memoMark(false);else if(a==='memoNew'){newDeck(deck.src);renderMemo()}
+  else if(a==='feel')setTab('feel');else if(a==='stats')nav2('stats');else if(a==='list'){setTab('map');setView('list')}
+  else if(a==='tour'){setTab('map');if(vmode==='list')setView('web',true);setTimeout(openTour,80)}else if(a==='install')installModal();else if(a==='exitList')exitList();else if(a==='data')dataModal()},true);
+
+// ---------- go/home: stack aware ----------
+go=function(n,fromMap){stopSpeak();if(fromMap&&tab!=='map')setTab('map');
+  if(n.kind==='p'){if(view==='promise')show('promise',n);else nav2('promise',n)}
+  else if(n.kind==='hub'){filter=n.id;updateChips();if(view==='hub')show('hub',n);else nav2('hub',n)}else{home();return}
+  focus(n);burst(n);updCap()};
+home=function(){stopSpeak();stack=[];filter=null;updateChips();if(query)clearSearch();if(tab!=='map'){show(tab);focus(null);return}show(rootView());focus(null);updCap()};
+
+// ---------- smarter search ----------
+const SYN=[[['worr','anx','stress','nervous','panic','overwhelm','忧','焦虑','担心','压力','紧张'],['peace','rest','pres','prov']],
+ [['fear','afraid','scared','terrif','danger','enem','attack','害怕','恐惧','惧怕','危险','仇敌'],['prot','str','pres']],
+ [['sick','ill','disease','cancer','pain','hurt','hospital','heal','病','疼','痛','医'],['heal','str']],
+ [['lonel','alone','abandon','reject','孤单','孤独','寂寞','被弃','被拒'],['pres','love']],
+ [['grie','sad','mourn','loss','cry','tears','depress','broken','悲伤','难过','伤心','哭','忧郁','失去'],['heal','heaven','hope']],
+ [['guilt','shame','sin','regret','mistake','forgiv','内疚','羞愧','罪','后悔','赦免'],['forg','sal']],
+ [['tired','weary','exhaust','burn','rest','sleep','疲','累','倦','安息','睡'],['rest','str']],
+ [['money','job','work','bills','debt','poor','need','food','financ','钱','工作','债','穷','缺乏','经济','供应'],['prov','pray']],
+ [['decision','confus','lost','direction','wisdom','future','plan','choose','迷茫','方向','智慧','未来','决定'],['guide','pray']],
+ [['hope','wait','despair','give up','盼望','等候','绝望','放弃'],['hope','love']],
+ [['weak','tempt','strength','strong','courage','软弱','试探','力量','刚强','勇气'],['str','spirit']],
+ [['family','child','kid','son','daughter','marriage','parent','home','家','孩子','儿女','婚姻','父母'],['fam']],
+ [['death','die','dying','funeral','heaven','eternal','死','天堂','永生'],['heaven','sal']],
+ [['pray','prayer','祷告','祈求'],['pray']],[['love','faithful','爱','信实'],['love']],[['spirit','圣灵'],['spirit']]];
+const ABBR={jn:'John',jhn:'John',mt:'Matthew',mk:'Mark',lk:'Luke',dt:'Deuteronomy',jas:'James',ps:'Psalm',psa:'Psalm',psalms:'Psalm',pr:'Proverbs',prov:'Proverbs',is:'Isaiah',jer:'Jeremiah',rev:'Revelation',phil:'Philippians',php:'Philippians',heb:'Hebrews',rom:'Romans',gen:'Genesis',ex:'Exodus',eph:'Ephesians',col:'Colossians',gal:'Galatians'};
+function refMatch(qq){const m=qq.match(/^([123])?\s*([a-z]+)\.?\s*(\d+)?(?:\s*:\s*(\d+))?$/i);if(!m||(!m[3]&&!m[1]&&m[2].length<3))return null;const num=m[1]||'',w=m[2].toLowerCase();
+  let bk=!num&&ABBR[w];if(!bk)bk=CANON.find(b=>{const bb=b.toLowerCase();return num?bb.startsWith(num+' ')&&bb.slice(2).startsWith(w):bb.startsWith(w)});if(!bk)return null;
+  return P.filter(n=>book(n.id)===bk&&(!m[3]||+n.id.match(/(\d+):/)[1]===+m[3])&&(!m[4]||vnum(n.id)===+m[4]))}
+const runSearchOld=runSearch;
+runSearch=function(){query=q.value.trim().toLowerCase();nav.classList.toggle('has-q',!!q.value);const rm=query?refMatch(query):null;
+  const th=new Set();if(query.length>=2&&!rm)for(const [ws,ts] of SYN)if(ws.some(w=>query.includes(w)||(query.length>=3&&w.startsWith(query))))ts.forEach(t=>th.add(t));
+  for(const n of P){n.match=!!query&&((rm&&rm.includes(n))||[n.id,n.en,n.zh,n.zhL,CATS[n.cat][0],CATS_ZH[n.cat]].some(x=>x.toLowerCase().includes(query))||(VS?.[n.id]||[]).some(x=>x.toLowerCase().includes(query)));
+    n.rel=!!query&&!n.match&&[n.cat,...n.also].some(k=>th.has(k));n.relS=n.rel?(th.has(n.cat)?2:1):0}
+  if(query){if(view!=='search')stack=[];show('search')}else if(view==='search')show(tab==='map'?rootView():tab);dirty=true};
+q.removeEventListener('input',runSearchOld);q.addEventListener('input',()=>runSearch());
+clearSearch=function(close){q.value='';query='';for(const n of P){n.match=false;n.rel=false}nav.classList.remove('has-q');if(close)nav.classList.remove('searching');if(view==='search')show(tab==='map'?rootView():tab);dirty=true};
+
+$('tabs').innerHTML=['map','today','feel','saved','more'].map(k=>`<button data-tab="${k}" role="tab" aria-selected="${k==='map'}">${ICON[k==='saved'?'heart':k]}<span></span>${k==='today'?'<i class="dot"></i>':''}</button>`).join('');
+ro.observe($('tabs'));
+back=()=>`<button class="backbtn" id="back">${ICON.back}${stack.length||tab!=='map'?T.backL:T.overview}</button>`;
+function todayRow(){const n=dailyP(DAY());return `<button class="mini" data-act="todayGo" ><span class="ic" style="background:${col(n)}">${ICON.today}</span><span><b>${T.todayK} · ${esc(n.label)}</b><small>${esc(n.text)}</small></span>${ICON.chev}</button>`}
+panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.act==='todayGo'){e.stopImmediatePropagation();setTab('today');return}
+  if(b.dataset.o&&view==='browse'&&vmode==='list'){e.stopImmediatePropagation();asc=b.dataset.o==='asc';show('browse');return}},true);
+function applyZ(){const z=+S.z||1;root.style.setProperty('--z',z);const k=[1,1.12,1.25,1.4].indexOf(z);$('tsSeg').style.setProperty('--k',Math.max(0,k));for(const b of $('tsSeg').children)b.setAttribute('aria-pressed',+b.dataset.z===z);dirty=true}
+function applyTr(){const zh=zhNow(),cur=trNow();$('trSeg').innerHTML=TRV[zh?'zh':'en'].map(x=>`<button data-tr="${x[0]}" aria-pressed="${x[0]===cur}"><span><b>${x[1]}</b><small>${x[2]} · ${x[0] in OFF?T.trOff:T.trNet}</small></span><svg class="i ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('')}
+$('tsSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.z=+b.dataset.z;save();applyZ();if(!side())setSheet(sheetState)};
+$('trSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.tr===trNow())return;if(zhNow())S.trz=b.dataset.tr;else S.tr=b.dataset.tr;save();applyTr();if(view==='promise'&&sel)fillVerse(sel);else if(view==='today')show('today',curArg)};
+applyZ();applyTr();
+
 // ---------- export + restore ----------
 addEventListener('claude:export',e=>e.detail.setRows('#panel',CANONP.map(n=>({Reference:n.id,Promise:n.en,Theme:CATS[n.cat][0],Also:n.also.map(k=>CATS[k][0]).join(', '),'中文':(BOOK_ZH[book(n.id)]||'')+' '+n.id.slice(book(n.id).length+1)+' '+n.zh,Link:gw(n.id)}))));
 applyAnim();applyLang();applyTheme();setSpin(S.spin);$('motSw').setAttribute('aria-checked',S.motion);
@@ -1769,7 +2482,11 @@ const start=d=>{if(S.panel===false)setPanel(false,true);size();if(S.view==='arc'
   else if(d?.sel&&byId[d.sel]){go(byId[d.sel])}
   else show('overview');
   if(S.motion&&!d?.sel){if(vmode==='arc'){aT0=performance.now()+150;arcDrawn=true}else introT0=performance.now()+150}
+  {const route=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('p=')&&byId[h.slice(2)]&&byId[h.slice(2)].kind==='p'){if(vmode==='list')setView('web',true);if(tab!=='map')setTab('map');go(byId[h.slice(2)])}else if(['today','feel','saved','more'].includes(h))setTab(h)};route();addEventListener('hashchange',route)}
+  updDot();setTitle();
   if(!d?.q)setTimeout(()=>{if(!ann&&!query&&!tour.classList.contains('on'))showAnn()},vmode==='arc'?1600:2300);
+  (self.requestIdleCallback||(f=>setTimeout(f,700)))(loadVerses,{timeout:1500});
+  if('serviceWorker' in navigator&&!document.getElementById('vjson')&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
