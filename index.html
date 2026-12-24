@@ -2454,7 +2454,7 @@ en:{tabs:{map:'Map',today:'Today',feel:'Feel',saved:'Saved',more:'More'},tabT:{t
  moodSub:n=>`${n} promises, the best-known first`,
  showCtx:'Show surrounding verses',hideCtx:'Hide surrounding verses',loading:'Loading…',ctxFail:'Couldn’t load the passage. Check your connection and try again.',verseWait:'Loading the full verse…',verseOff:'The full verse needs an internet connection the first time.',
  onMap:'Show on map',report:'Report a mistake',readOn:'Read on Bible Gateway',linkCopied:'Link copied',trName:{web:'World English Bible',kjv:'King James Version',cuv:'和合本'},
- img:{title:'Make an image',size:'Size',square:'Square',story:'Story',style:'Style',styles:['Night','Light','Colour','Paper'],text:'Text',full:'Full verse',short:'Short',save:'Save image',share:'Share',saved:'Image saved',hold:'Press and hold the picture, then tap Save to Photos or Share.',done:'Done',foot:'Promises of God'},
+ img:{title:'Make an image',size:'Size',square:'Square',story:'Story',style:'Style',styles:['Night','Light','Colour','Paper','Painting'],text:'Text',full:'Full verse',short:'Short',save:'Save image',share:'Share',saved:'Image saved',hold:'Press and hold the picture, then tap Save to Photos or Share.',done:'Done',foot:'Promises of God'},
  memo:{title:'Memorise',sub:'See the reference, say the promise out loud, then check. A few minutes a day builds a streak.',from:'Practise from',saved:n=>`Saved (${n})`,all:'All promises',week:'This week’s',show:'Show the promise',again:'Again',got:'I knew it',of:(a,b)=>`${a} of ${b}`,done:'Nice work',doneS:(k,n)=>`You knew ${k} of ${n}.`,round:'Another round',streak:n=>`${n}-day streak`,noStreak:'Start a streak today',tapHint:'Tap to check'},
  stats:{title:'Numbers',sub:'The 262 promises on this map, counted.',mapped:'promises mapped',books:'books of the Bible',themes:'themes',xrefs:'cross-references',ot:'Old Testament',nt:'New Testament',bySec:'By section of the Bible',byBook:'Books with the most promises',byTheme:'By theme',note:'A promise with more than one theme counts once in each. Tap any bar to see its promises.',bookK:'Book'},
  more:{explore:'Explore',list:'Shelf',listS:'Every theme as a book',stats:'Numbers',statsS:'Charts by book, section and theme',memo:'Memorise',memoS:'Flashcards and a daily streak',settings:'Settings',help:'Help',tour:'Map guide',tourS:'A quick tour of the map',install:'Add to home screen',installS:'Opens like an app and works offline',installed:'Already on your home screen',fb:'Send feedback',fbS:'Report a wrong verse or suggest an idea',ver:'Bible text: World English Bible and King James Version (public domain); 和合本 Chinese Union Version (public domain).'},
@@ -2471,7 +2471,7 @@ zh:{tabs:{map:'地图',today:'今日',feel:'心情',saved:'收藏',more:'更多'
  moodSub:n=>`${n} 条应许，最常用的排在前面`,
  showCtx:'显示上下文',hideCtx:'隐藏上下文',loading:'加载中…',ctxFail:'无法加载经文，请检查网络后重试。',verseWait:'正在加载经文全文…',verseOff:'首次查看经文全文需要联网。',
  onMap:'在地图上查看',report:'报告错误',readOn:'在 Bible Gateway 阅读',linkCopied:'链接已复制',trName:{web:'World English Bible',kjv:'King James Version',cuv:'和合本（繁体）'},
- img:{title:'制作图片',size:'尺寸',square:'方形',story:'快拍',style:'样式',styles:['夜色','浅色','彩色','纸张'],text:'文字',full:'经文全文',short:'简述',save:'保存图片',share:'分享',saved:'图片已保存',hold:'长按图片，然后选择“存储到照片”或“分享”。',done:'完成',foot:'神的应许'},
+ img:{title:'制作图片',size:'尺寸',square:'方形',story:'快拍',style:'样式',styles:['夜色','浅色','彩色','纸张','图画'],text:'文字',full:'经文全文',short:'简述',save:'保存图片',share:'分享',saved:'图片已保存',hold:'长按图片，然后选择“存储到照片”或“分享”。',done:'完成',foot:'神的应许'},
  memo:{title:'背诵',sub:'先看经文出处，大声说出应许，再翻开核对。每天几分钟，连续打卡。',from:'背诵范围',saved:n=>`收藏（${n}）`,all:'全部应许',week:'本周应许',show:'显示应许',again:'再来',got:'我记得',of:(a,b)=>`${a} / ${b}`,done:'做得好',doneS:(k,n)=>`${n} 条中你记得 ${k} 条。`,round:'再来一轮',streak:n=>`连续 ${n} 天`,noStreak:'今天开始打卡',tapHint:'点按核对'},
  stats:{title:'数据',sub:'本图收录的 262 条应许统计。',mapped:'条收录的应许',books:'卷书',themes:'个主题',xrefs:'条交叉引用',ot:'旧约',nt:'新约',bySec:'按圣经类别',byBook:'应许最多的书卷',byTheme:'按主题',note:'有多个主题的应许在每个主题中各计一次。点按任一条形可查看其中的应许。',bookK:'书卷'},
  more:{explore:'探索',list:'书架',listS:'每个主题一本书',stats:'数据',statsS:'按书卷、类别和主题的图表',memo:'背诵',memoS:'记忆卡片与每日打卡',settings:'设置',help:'帮助',tour:'地图指南',tourS:'快速了解地图',install:'添加到主屏幕',installS:'像应用一样打开，可离线使用',installed:'已在主屏幕上',fb:'发送反馈',fbS:'报告经文错误或提出建议',ver:'经文：World English Bible、King James Version（公有领域）；和合本（公有领域）。'},
@@ -2736,15 +2736,23 @@ function installModal(){const ua=navigator.userAgent,ios=!/android/i.test(ua)&&(
   const g=$('instGo');if(g)g.onclick=async()=>{bip.prompt();await bip.userChoice.catch(()=>{});bip=null;closeModal()}}
 
 // ---------- image maker ----------
-const IMG={size:'sq',style:0,full:true};
+const IMG={size:'sq',style:4,full:true};
+// style 4 = the theme's painted scene, turned into a picture the canvas can draw (made at final size so it stays sharp)
+const sceneURL=(k,s)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(POGART.picture(k).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(1600*s)}" height="${Math.round(1000*s)}" `));
+const SCN={};
+function scenePic(k,st){const s=st?1.92:1.08,id=k+st;return SCN[id]??=Promise.all([new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=sceneURL(k,s)}),Promise.race([Promise.all(['500 60px Alegreya','700 46px Alegreya'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,1500))])]).then(x=>x[0]).catch(e=>{delete SCN[id];throw e})}
 async function imgModal(n){const v=await verseAsync(n).catch(()=>null),I=T.img;
-  const sty=['#151a24','#f4f1ea',PAL.dark[n.cn],'#fbf6ea'];
+  const sty=['#151a24','#f4f1ea',PAL.dark[n.cn],'#fbf6ea','#8fb8d0'];
   openModal(I.title,`<canvas id="imgC" style="display:none"></canvas><img id="imgP" class="imgprev" alt="">
    <div class="lbl">${I.size}</div><div class="mseg" id="imSz"><button data-v="sq">${I.square}</button><button data-v="st">${I.story}</button></div>
    ${v?`<div class="lbl">${I.text}</div><div class="mseg" id="imTx"><button data-v="1">${I.full}</button><button data-v="0">${I.short}</button></div>`:''}
-   <div class="lbl">${I.style}</div><div class="sw2" id="imSt">${sty.map((c,i)=>`<button data-v="${i}" aria-label="${I.styles[i]}" title="${I.styles[i]}" style="background:${c}"></button>`).join('')}</div>
+   <div class="lbl">${I.style}</div><div class="sw2" id="imSt">${[4,0,1,2,3].map(i=>[sty[i],i]).map(([c,i])=>`<button data-v="${i}" aria-label="${I.styles[i]}" title="${I.styles[i]}" style="background:${c}"></button>`).join('')}</div>
    <div class="two" style="margin-top:12px"><button class="btnw" id="imSave">${ICON.install}${I.save}</button><button class="btnw pri" id="imShare">${ICON.share}${I.share}</button></div>`);
-  const sync=()=>{for(const b of $('imSz').children)b.setAttribute('aria-pressed',b.dataset.v===IMG.size);if($('imTx'))for(const b of $('imTx').children)b.setAttribute('aria-pressed',b.dataset.v===(IMG.full?'1':'0'));for(const b of $('imSt').children)b.setAttribute('aria-pressed',+b.dataset.v===IMG.style);drawImg(n,v);prep()};
+  $('imSt').firstElementChild.style.background=`url("${sceneURL(n.cat,.1)}") 50% 100%/auto 135%`;
+  const cv=$('imgC');
+  const sync=async()=>{for(const b of $('imSz').children)b.setAttribute('aria-pressed',b.dataset.v===IMG.size);if($('imTx'))for(const b of $('imTx').children)b.setAttribute('aria-pressed',b.dataset.v===(IMG.full?'1':'0'));for(const b of $('imSt').children)b.setAttribute('aria-pressed',+b.dataset.v===IMG.style);
+    const k=++seq;let art=null;if(IMG.style===4){FILE=null;const sb=$('imShare');sb.disabled=true;sb.style.opacity=.5;art=await scenePic(n.cat,IMG.size==='st').catch(()=>null);if(k!==seq||$('imgC')!==cv)return}
+    drawImg(n,v,art);prep()};
   $('imSz').onclick=e=>{const b=e.target.closest('button');if(b){IMG.size=b.dataset.v;sync()}};if($('imTx'))$('imTx').onclick=e=>{const b=e.target.closest('button');if(b){IMG.full=b.dataset.v==='1';sync()}};
   $('imSt').onclick=e=>{const b=e.target.closest('button');if(b){IMG.style=+b.dataset.v;sync()}};
   // the file is made ahead of the tap: iPhone only allows sharing straight from a tap,
@@ -2761,7 +2769,18 @@ async function imgModal(n){const v=await verseAsync(n).catch(()=>null),I=T.img;
     if(f&&navigator.canShare?.({files:[f]}))navigator.share({files:[f],title:n.label}).catch(e=>{if(e.name!=='AbortError')hold()});
     else hold()};
   sync()}
-function drawImg(n,v){const c=$('imgC'),W2=1080,H2=IMG.size==='st'?1920:1080;c.width=W2;c.height=H2;const g=c.getContext('2d'),tc=PAL.dark[n.cn],st=IMG.style,zh=zhNow();
+function drawScene(n,v,art){const c=$('imgC'),story=IMG.size==='st',W2=1080,H2=story?1920:1080,k=H2/1000*(n.cat==='guide'?1.06:1);c.width=W2;c.height=H2;const g=c.getContext('2d'),zh=zhNow(),dk=POGART.inkDark(n.cat),ink=dk?'#12303f':'#fff';
+  g.drawImage(art,W2/2-800*k,0,1600*k,1000*k);
+  const text=tidy(IMG.full&&v?v:n.text),serif='Alegreya,"Songti SC","STSong","Noto Serif SC",Georgia,serif',M=story?96:80,boxW=W2-M*2,top=story?250:78,refH=story?150:118,maxH=({hope:.412,prot:.436,pray:.44,guide:.398,love:.485}[n.cat]||.475)*H2-top-refH,lh=zh?1.42:1.24;
+  const wrap=t=>{const out=[];let line='';for(const tok of (zh?[...t]:t.split(' '))){const tr=line?(zh?line+tok:line+' '+tok):tok;if(g.measureText(tr).width>boxW&&line&&!(zh&&/[，。；：、！？」』”）]/.test(tok))){out.push(line);line=tok}else line=tr}if(line)out.push(line);return out};
+  let fs=story?88:76,lines;for(;;fs-=2){g.font=`500 ${fs}px ${serif}`;lines=wrap(text);if(lines.length*fs*lh<=maxH||fs<=30)break}
+  if(!dk){g.shadowColor='rgba(0,0,0,.42)';g.shadowBlur=22;g.shadowOffsetY=2}
+  g.fillStyle=ink;g.textBaseline='top';g.textAlign='left';lines.forEach((l,i)=>g.fillText(l,M,top+i*fs*lh));
+  const ry=top+lines.length*fs*lh+(story?30:20);g.font=`700 ${story?50:44}px ${serif}`;g.fillText(n.label,M,ry);
+  g.font=`600 ${story?31:28}px ${FONTS}`;g.fillText((IMG.full&&v?T.trName[trNow()]:byId[n.cat].label)+'  ·  '+T.img.foot,M,ry+(story?66:58));
+  g.shadowColor='transparent';c.dataset.fit=JSON.stringify([fs,lines.length,+((ry+(story?100:88))/H2).toFixed(3)])}
+function drawImg(n,v,art){if(IMG.style===4&&art){drawScene(n,v,art);return}
+  const c=$('imgC'),W2=1080,H2=IMG.size==='st'?1920:1080;c.width=W2;c.height=H2;const g=c.getContext('2d'),tc=PAL.dark[n.cn],st=IMG.style,zh=zhNow();
   const ink=st===0||st===2?'#ffffff':'#1d1b17',sub=st===0?'rgba(235,235,245,.62)':st===2?'rgba(255,255,255,.82)':'rgba(40,36,30,.6)';
   if(st===0){const gr=g.createLinearGradient(0,0,0,H2);gr.addColorStop(0,'#0e1118');gr.addColorStop(1,'#1c2333');g.fillStyle=gr;g.fillRect(0,0,W2,H2);
     const rg=g.createRadialGradient(W2*.85,H2*.12,0,W2*.85,H2*.12,W2*.8);rg.addColorStop(0,tc+'66');rg.addColorStop(1,tc+'00');g.fillStyle=rg;g.fillRect(0,0,W2,H2)}
